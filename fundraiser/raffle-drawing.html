@@ -1,0 +1,1993 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<meta name="robots"
+      content="noindex,nofollow">
+
+<title>Bright Light Church | Official Raffle Drawing</title>
+
+<script src="config.js"></script>
+
+<style>
+
+:root {
+    --navy:#091323;
+    --blue:#1c293d;
+    --gold:#e8c47d;
+    --white:#ffffff;
+    --muted:#b7c5d9;
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    background:radial-gradient(
+        ellipse at top,#293f60,#091323 75%
+    );
+    color:white;
+    font-family:system-ui,Arial,sans-serif;
+    min-height:100vh;
+}
+
+.hidden {
+    display:none!important;
+}
+
+main {
+    max-width:1250px;
+    margin:auto;
+    padding:24px;
+    text-align:center;
+}
+
+header {
+    font-size:12px;
+    letter-spacing:4px;
+    color:var(--gold);
+    font-weight:800;
+}
+
+h1,h2 {
+    font-family:Georgia,serif;
+    color:var(--gold);
+}
+
+h1 {
+    font-size:clamp(30px,5vw,48px);
+    margin:12px 0;
+}
+
+h2 {
+    margin:12px 0;
+}
+
+.subtitle {
+    color:var(--muted);
+    font-size:14px;
+}
+
+.card {
+    background:#17263d;
+    border:1px solid #a68b55;
+    padding:24px;
+    border-radius:14px;
+    margin:20px auto;
+    text-align:left;
+}
+
+label {
+    display:block;
+    margin:12px 0 6px;
+    color:var(--gold);
+    font-size:13px;
+    font-weight:700;
+}
+
+input:not([type="checkbox"]) {
+    width:100%;
+    border:1px solid #60718a;
+    border-radius:8px;
+    padding:12px;
+    font:inherit;
+    background:#0e1b2e;
+    color:white;
+}
+
+button,.linkbtn {
+    display:inline-block;
+    border:0;
+    border-radius:9px;
+    padding:13px 20px;
+    margin:5px;
+    background:var(--gold);
+    color:#13213a;
+    font:inherit;
+    font-weight:800;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+button:disabled {
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+.secondary {
+    background:#24354d;
+    color:white;
+    border:1px solid #64748b;
+}
+
+.nav {
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:10px 0 24px;
+}
+
+.mode-label {
+    color:var(--gold);
+    border:1px solid var(--gold);
+    display:inline-block;
+    padding:6px 16px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:2px;
+    margin-bottom:14px;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin:24px auto;
+    max-width:900px;
+}
+
+.stat {
+    background:#1c293d;
+    border:1px solid #a68b55;
+    border-radius:12px;
+    padding:16px 8px;
+}
+
+.stat strong {
+    display:block;
+    color:var(--gold);
+    font-size:32px;
+}
+
+.stat small {
+    color:var(--muted);
+    font-size:11px;
+}
+
+#prizeLabel {
+    color:var(--gold);
+    letter-spacing:3px;
+    font-size:12px;
+}
+
+#currentPrize {
+    color:white;
+    font-size:25px;
+    margin:10px;
+}
+
+.drum {
+    position:relative;
+    border:3px solid #cfa75c;
+    border-radius:20px;
+    max-width:900px;
+    margin:20px auto;
+    background:linear-gradient(
+        #050a12,#283950,#050a12
+    );
+    box-shadow:
+        0 0 35px #d7ad5422,
+        inset 0 0 25px #000;
+    overflow:hidden;
+    padding:10px 0;
+}
+
+.name {
+    height:43px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 25px;
+    color:#a8b5ca;
+    font-size:21px;
+    overflow:hidden;
+}
+
+.name:first-child,
+.name:nth-child(5) {
+    opacity:.35;
+}
+
+.selected {
+    height:88px;
+    border-top:2px solid var(--gold);
+    border-bottom:2px solid var(--gold);
+    background:linear-gradient(
+        90deg,#a8894810,#a8894845,#a8894810
+    );
+    color:#fff2cd;
+    font-size:clamp(24px,5vw,46px);
+    font-weight:900;
+    text-shadow:0 0 15px #d9b26755;
+}
+
+.arrow {
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--gold);
+    font-size:25px;
+}
+
+.arrow-left {
+    left:8px;
+}
+
+.arrow-right {
+    right:8px;
+}
+
+.won .selected {
+    background:linear-gradient(
+        90deg,#77551e,#b28b40,#77551e
+    );
+    box-shadow:inset 0 0 30px var(--gold);
+    animation:glow .8s alternate 4;
+}
+
+@keyframes glow {
+    to {
+        text-shadow:0 0 20px white;
+        box-shadow:inset 0 0 45px #ffe2a1;
+    }
+}
+
+.spin-button {
+    background:linear-gradient(
+        110deg,#ad8136,#f7d998,#bd9145
+    );
+    font-size:20px;
+    letter-spacing:2px;
+    width:min(95%,500px);
+    padding:20px;
+}
+
+#announcement {
+    min-height:36px;
+    margin:18px 0;
+    color:var(--gold);
+    font-size:23px;
+    font-weight:800;
+}
+
+.winner-section {
+    border-top:1px solid #b6965455;
+    margin-top:25px;
+    padding-top:20px;
+}
+
+.slot {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    align-items:center;
+    text-align:left;
+    border:1px solid #536077;
+    border-radius:12px;
+    padding:14px 20px;
+    margin:8px auto;
+    background:#ffffff08;
+    max-width:1000px;
+}
+
+.slot.awarded {
+    border-color:var(--gold);
+    background:#c39a4b14;
+}
+
+.prize-number {
+    color:var(--gold);
+    font-size:10px;
+    letter-spacing:2px;
+    font-weight:750;
+    margin-bottom:4px;
+}
+
+.prize-name {
+    font-size:17px;
+    font-weight:700;
+}
+
+.winner-name {
+    color:var(--gold);
+    text-align:center;
+    font-size:22px;
+    font-weight:850;
+    overflow-wrap:anywhere;
+}
+
+.confetti {
+    position:fixed;
+    top:-15px;
+    width:8px;
+    height:13px;
+    pointer-events:none;
+    z-index:999;
+    animation:fall 2.8s ease-in forwards;
+}
+
+@keyframes fall {
+    to {
+        transform:
+            translate(var(--dx),110vh)
+            rotate(750deg);
+        opacity:0;
+    }
+}
+
+.notice {
+    border-left:4px solid var(--gold);
+    background:#e8c47d15;
+    padding:15px;
+    border-radius:5px;
+    margin:16px 0;
+    color:#f4ddb0;
+}
+
+.checkline {
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin:20px 0;
+}
+
+.checkline input {
+    width:20px;
+    height:20px;
+    flex-shrink:0;
+}
+
+.checkline label {
+    margin:0;
+    color:white;
+    font-weight:500;
+}
+
+#message {
+    padding:12px;
+    color:var(--gold);
+    font-weight:700;
+    min-height:25px;
+}
+
+body.presentation .admin-only {
+    display:none!important;
+}
+
+body.presentation main {
+    padding:12px 24px;
+}
+
+body.presentation .stats {
+    margin:10px auto;
+}
+
+body.presentation .drum {
+    margin:12px auto;
+}
+
+body.presentation .slot {
+    padding:10px 20px;
+}
+
+footer {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:24px;
+}
+
+@media(max-width:650px) {
+
+    main {
+        padding:14px;
+    }
+
+    .slot {
+        grid-template-columns:1fr;
+        text-align:center;
+        gap:12px;
+    }
+
+    .stat strong {
+        font-size:24px;
+    }
+
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .confetti {
+        display:none;
+    }
+
+    .won .selected {
+        animation:none;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<main>
+
+<nav class="nav admin-only">
+
+    <a class="linkbtn secondary"
+       href="/membership/portal.html">
+
+        My Church Portal
+
+    </a>
+
+    <a class="linkbtn secondary"
+       href="admin.html">
+
+        Combined Ledger
+
+    </a>
+
+    <a class="linkbtn secondary"
+       href="raffle-entries.html">
+
+        Eligible Entries
+
+    </a>
+
+    <a class="linkbtn secondary"
+       href="raffle-practice.html">
+
+        Practice Drawing
+
+    </a>
+
+</nav>
+
+<div class="mode-label">
+    OFFICIAL DRAWING
+</div>
+
+<header>
+    BRIGHT LIGHT CHURCH
+</header>
+
+<h1>Annual Fundraiser</h1>
+
+<h2>LIVE RAFFLE DRAWING</h2>
+
+<p class="subtitle">
+    November 29, 2026 · Be a Blessing!
+</p>
+
+
+<!-- ADMINISTRATOR LOGIN -->
+
+<section id="loginCard"
+         class="card"
+         style="max-width:550px">
+
+    <h2>Authorized Staff Sign In</h2>
+
+    <form id="loginForm">
+
+        <label for="email">Email Address</label>
+
+        <input id="email"
+               type="email"
+               autocomplete="username"
+               required>
+
+        <label for="password">Password</label>
+
+        <input id="password"
+               type="password"
+               autocomplete="current-password"
+               required>
+
+        <button type="submit"
+                style="margin-top:15px">
+
+            Sign In
+
+        </button>
+
+    </form>
+
+</section>
+
+
+<!-- AUTHORIZED APPLICATION -->
+
+<div id="app" class="hidden">
+
+
+    <!-- PRIZE CONFIGURATION -->
+
+    <section id="setupCard"
+             class="card admin-only">
+
+        <h2>Official Drawing Preparation</h2>
+
+        <p class="subtitle">
+
+            Configure the five prizes in the
+            exact order they will be awarded.
+
+        </p>
+
+        <form id="prizeForm">
+
+            <label for="prize1">Prize 1</label>
+
+            <input id="prize1" required maxlength="250">
+
+            <label for="prize2">Prize 2</label>
+
+            <input id="prize2" required maxlength="250">
+
+            <label for="prize3">Prize 3</label>
+
+            <input id="prize3" required maxlength="250">
+
+            <label for="prize4">Prize 4</label>
+
+            <input id="prize4" required maxlength="250">
+
+            <label for="prize5">Prize 5</label>
+
+            <input id="prize5" required maxlength="250">
+
+            <button id="savePrizes"
+                    type="submit"
+                    style="margin-top:15px">
+
+                Save Prize Configuration
+
+            </button>
+
+        </form>
+
+        <div class="notice">
+
+            Before locking the drawing, confirm
+            that every eligible contribution has
+            been recorded and assigned to the
+            correct contributor identity.
+
+            Each $10 equals one eligible entry.
+
+        </div>
+
+        <div class="checkline">
+
+            <input type="checkbox" id="reviewed">
+
+            <label for="reviewed">
+
+                I have reconciled the financial
+                ledgers and collection log,
+                reviewed all donor identities,
+                confirmed eligibility and verified
+                the five prize names and order.
+
+            </label>
+
+        </div>
+
+        <button id="lockDrawing" disabled>
+
+            Lock Eligible Entries &amp; Begin Drawing
+
+        </button>
+
+    </section>
+
+
+    <!-- DRAWING DISPLAY -->
+
+    <section id="drawingArea">
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <strong id="remainingEntries">0</strong>
+
+                <small>REMAINING ENTRIES</small>
+
+            </div>
+
+            <div class="stat">
+
+                <strong id="remainingDonors">0</strong>
+
+                <small>ELIGIBLE CONTRIBUTORS</small>
+
+            </div>
+
+            <div class="stat">
+
+                <strong id="winnerCount">0 / 5</strong>
+
+                <small>WINNERS SELECTED</small>
+
+            </div>
+
+        </div>
+
+        <div id="prizeLabel">
+
+            AWAITING DRAWING
+
+        </div>
+
+        <h2 id="currentPrize">
+
+            Official Raffle Drawing
+
+        </h2>
+
+        <div id="drum" class="drum">
+
+            <div class="name"></div>
+
+            <div class="name"></div>
+
+            <div class="name selected">
+
+                READY TO DRAW
+
+            </div>
+
+            <div class="name"></div>
+
+            <div class="name"></div>
+
+            <span class="arrow arrow-left">▶</span>
+
+            <span class="arrow arrow-right">◀</span>
+
+        </div>
+
+        <div id="announcement" role="status">
+
+            Who will be our next blessed winner?
+
+        </div>
+
+        <button id="spin"
+                class="spin-button"
+                disabled>
+
+            START TUMBLER
+
+        </button>
+
+        <div>
+
+            <button id="fullscreen"
+                    class="secondary">
+
+                Full Screen
+
+            </button>
+
+            <button id="presentation"
+                    class="secondary">
+
+                Presentation Mode
+
+            </button>
+
+            <button id="sound"
+                    class="secondary">
+
+                Sound: Off
+
+            </button>
+
+        </div>
+
+
+        <!-- FIVE PERMANENT WINNER SLOTS -->
+
+        <section class="winner-section">
+
+            <h2>Our Five Blessed Winners</h2>
+
+            <p class="subtitle">
+
+                Five prizes. Five different winners.
+
+            </p>
+
+            <div id="winnerSlots"></div>
+
+        </section>
+
+    </section>
+
+
+    <div class="admin-only"
+         style="margin-top:20px">
+
+        <button id="refresh"
+                class="secondary">
+
+            Refresh Official Results
+
+        </button>
+
+        <button id="logout"
+                class="secondary">
+
+            Sign Out
+
+        </button>
+
+    </div>
+
+</div>
+
+<div id="message" role="status"></div>
+
+<footer>
+
+    Bright Light Church · Anahuac, Texas
+
+    <br>
+
+    Official fundraiser drawing © 2026
+
+</footer>
+
+</main>
+
+<script type="module">
+
+import { createClient } from
+    "https://esm.sh/@supabase/supabase-js@2";
+
+
+/* ========================================
+   SUPABASE CONFIGURATION
+======================================== */
+
+const $ = id => document.getElementById(id);
+
+const url = window.BLC_SUPABASE_URL;
+
+const key = window.BLC_SUPABASE_ANON_KEY;
+
+const db = url && key
+    && !url.includes("PASTE_")
+    && !key.includes("PASTE_")
+
+    ? createClient(url,key)
+
+    : null;
+
+
+/* ========================================
+   DEFAULT PRIZE CONFIGURATION
+======================================== */
+
+const defaultPrizes = [
+
+    "65-inch VIZIO 4K QLED TV",
+
+    "Movie Night & Treats Basket",
+
+    "$100 Cactus Jack Gift Card",
+
+    "Black & Gold Air Fryer",
+
+    "Marriott Marquis Houston Staycation"
+
+];
+
+
+/* ========================================
+   APPLICATION STATE
+======================================== */
+
+let state = {
+
+    status:"not_configured",
+
+    prizes:[],
+
+    remaining_donors:[],
+
+    winners:[]
+
+};
+
+let busy = false;
+
+let authorized = false;
+
+let generation = 0;
+
+let soundEnabled = false;
+
+let audioContext = null;
+
+const nameRows = [
+
+    ...document.querySelectorAll(".name")
+
+];
+
+const reducedMotion =
+
+    window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+
+/* ========================================
+   HELPER FUNCTIONS
+======================================== */
+
+function message(text,error=false) {
+
+    $("message").textContent = text;
+
+    $("message").style.color =
+
+        error ? "#ffb1b1" : "#e8c47d";
+
+}
+
+async function rpc(name,args={}) {
+
+    if (!db) {
+
+        throw new Error(
+            "Supabase configuration is missing."
+        );
+
+    }
+
+    const {data,error} = await db.rpc(name,args);
+
+    if (error) throw error;
+
+    return data;
+
+}
+
+function totalEntries(pool) {
+
+    return pool.reduce(
+
+        (sum,donor) =>
+            sum + Number(donor.entry_count),
+
+        0
+
+    );
+
+}
+
+function configuredPrizes() {
+
+    if (state.prizes.length === 5) {
+
+        return [...state.prizes].sort(
+
+            (a,b) =>
+                a.drawing_order - b.drawing_order
+
+        );
+
+    }
+
+    return defaultPrizes.map((name,index)=>({
+
+        prize_name:name,
+
+        drawing_order:index+1
+
+    }));
+
+}
+
+function populatePrizeFields() {
+
+    configuredPrizes().forEach((prize,index)=>{
+
+        $("prize"+(index+1)).value =
+            prize.prize_name;
+
+    });
+
+}
+
+
+/* ========================================
+   SOUND EFFECTS
+======================================== */
+
+function playTone(
+    frequency,
+    duration=0.05,
+    delay=0
+) {
+
+    if (!soundEnabled || !audioContext) {
+        return;
+    }
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    const start =
+        audioContext.currentTime + delay;
+
+    oscillator.type = "sine";
+
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.07,start);
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,start+duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(audioContext.destination);
+
+    oscillator.start(start);
+
+    oscillator.stop(start+duration);
+
+}
+
+function celebrationSound() {
+
+    [523,659,784,1047].forEach(
+        (frequency,index)=>{
+
+            playTone(frequency,0.3,index*0.16);
+
+        }
+    );
+
+}
+
+$("sound").onclick = async () => {
+
+    soundEnabled = !soundEnabled;
+
+    if (soundEnabled) {
+
+        try {
+
+            const AudioClass =
+                window.AudioContext ||
+                window.webkitAudioContext;
+
+            if (!AudioClass) {
+                throw new Error("Audio unavailable");
+            }
+
+            audioContext =
+                audioContext || new AudioClass();
+
+            await audioContext.resume();
+
+            playTone(650,0.1);
+
+        } catch {
+
+            soundEnabled = false;
+
+        }
+
+    }
+
+    $("sound").textContent =
+
+        soundEnabled ? "Sound: On" : "Sound: Off";
+
+};
+
+
+/* ========================================
+   WINNER CELEBRATION
+======================================== */
+
+function confetti() {
+
+    if (reducedMotion) return;
+
+    const colors = [
+
+        "#e8c47d",
+
+        "#ffffff",
+
+        "#638bbd",
+
+        "#fff4c9",
+
+        "#b08b46"
+
+    ];
+
+    for (let i=0;i<100;i++) {
+
+        const piece =
+            document.createElement("div");
+
+        piece.className = "confetti";
+
+        piece.style.left =
+            Math.random()*100+"%";
+
+        piece.style.background =
+            colors[i%colors.length];
+
+        piece.style.animationDelay =
+            Math.random()*0.5+"s";
+
+        piece.style.setProperty(
+
+            "--dx",
+
+            Math.random()*400-200+"px"
+
+        );
+
+        document.body.appendChild(piece);
+
+        setTimeout(
+            ()=>piece.remove(),
+            3500
+        );
+
+    }
+
+}
+
+
+/* ========================================
+   RENDER PERMANENT WINNER SLOTS
+======================================== */
+
+function renderWinnerSlots() {
+
+    const container = $("winnerSlots");
+
+    container.replaceChildren();
+
+    configuredPrizes().forEach(prize=>{
+
+        const winner = state.winners.find(
+
+            item =>
+                Number(item.prize_order)
+                === Number(prize.drawing_order)
+
+        );
+
+        const slot = document.createElement("div");
+
+        slot.className =
+            "slot"+(winner?" awarded":"");
+
+        const details =
+            document.createElement("div");
+
+        const number =
+            document.createElement("div");
+
+        number.className = "prize-number";
+
+        number.textContent =
+
+            "PRIZE "+String(prize.drawing_order)
+                .padStart(2,"0");
+
+        const title =
+            document.createElement("div");
+
+        title.className = "prize-name";
+
+        title.textContent = prize.prize_name;
+
+        details.append(number,title);
+
+        const name =
+            document.createElement("div");
+
+        name.className = "winner-name";
+
+        name.textContent = winner
+
+            ? "🏆 "+winner.donor_name
+
+            : "________________";
+
+        slot.append(details,name);
+
+        container.appendChild(slot);
+
+    });
+
+}
+
+
+/* ========================================
+   DASHBOARD RENDERING
+======================================== */
+
+function render() {
+
+    const prizes = configuredPrizes();
+
+    const count = state.winners.length;
+
+    const complete =
+        state.status === "completed";
+
+    const active = [
+
+        "locked",
+
+        "in_progress"
+
+    ].includes(state.status);
+
+    const setup = [
+
+        "not_configured",
+
+        "draft"
+
+    ].includes(state.status);
+
+    $("setupCard").classList.toggle(
+        "hidden",!setup
+    );
+
+    $("remainingEntries").textContent =
+
+        totalEntries(state.remaining_donors);
+
+    $("remainingDonors").textContent =
+
+        state.remaining_donors.length;
+
+    $("winnerCount").textContent =
+        count+" / 5";
+
+    $("prizeLabel").textContent = complete
+
+        ? "DRAWING COMPLETE"
+
+        : "DRAWING FOR PRIZE "+
+            String(count+1).padStart(2,"0");
+
+    $("currentPrize").textContent = complete
+
+        ? "Congratulations to all five winners!"
+
+        : prizes[count]?.prize_name
+            || "Awaiting Configuration";
+
+    $("spin").disabled =
+
+        busy
+
+        || !authorized
+
+        || !active
+
+        || complete
+
+        || !state.remaining_donors.length;
+
+    $("spin").textContent = busy
+
+        ? "TUMBLING..."
+
+        : complete
+
+            ? "ALL PRIZES AWARDED"
+
+            : !active
+
+                ? "AWAITING OFFICIAL LOCK"
+
+                : count
+
+                    ? "DRAW NEXT WINNER"
+
+                    : "START TUMBLER";
+
+    $("savePrizes").disabled = busy;
+
+    $("lockDrawing").disabled =
+
+        busy
+
+        || state.status !== "draft"
+
+        || !$("reviewed").checked;
+
+    $("refresh").disabled = busy;
+
+    $("logout").disabled = busy;
+
+    renderWinnerSlots();
+
+}
+
+
+/* ========================================
+   RETRIEVE PERMANENT DATABASE STATE
+======================================== */
+
+async function loadState() {
+
+    const result = await rpc(
+
+        "blc_raffle_get_state"
+
+    );
+
+    state = {
+
+        ...result,
+
+        prizes:result.prizes || [],
+
+        remaining_donors:
+            result.remaining_donors || [],
+
+        winners:result.winners || []
+
+    };
+
+}
+
+function clearPrivateData() {
+
+    authorized = false;
+
+    state = {
+
+        status:"not_configured",
+
+        prizes:[],
+
+        remaining_donors:[],
+
+        winners:[]
+
+    };
+
+    $("winnerSlots").replaceChildren();
+
+    $("reviewed").checked = false;
+
+    $("drum").classList.remove("won");
+
+    nameRows.forEach((row,index)=>{
+
+        row.textContent =
+            index===2?"READY TO DRAW":"";
+
+    });
+
+    $("announcement").textContent = "";
+
+    $("app").classList.add("hidden");
+
+    $("loginCard").classList.remove("hidden");
+
+    document.body.classList.remove("presentation");
+
+    render();
+
+}
+
+async function openApp() {
+
+    if (!db || busy) return;
+
+    busy = true;
+
+    const currentGeneration = generation;
+
+    try {
+
+        const allowed = await rpc(
+
+            "blc_can_manage_combined_fundraiser"
+
+        );
+
+        if (allowed !== true) {
+
+            throw new Error(
+
+                "Administrator authorization required."
+
+            );
+
+        }
+
+        await loadState();
+
+        if (currentGeneration !== generation) {
+
+            clearPrivateData();
+
+            return;
+
+        }
+
+        authorized = true;
+
+        populatePrizeFields();
+
+        $("loginCard").classList.add("hidden");
+
+        $("app").classList.remove("hidden");
+
+        const latest =
+            state.winners[state.winners.length-1];
+
+        if (latest) {
+
+            nameRows[2].textContent =
+                latest.donor_name;
+
+            $("drum").classList.add("won");
+
+            $("announcement").textContent =
+
+                "Congratulations, "+
+                latest.donor_name+"!";
+
+        }
+
+        message("Official drawing records loaded.");
+
+    } catch(error) {
+
+        clearPrivateData();
+
+        message(error.message,true);
+
+    } finally {
+
+        busy = false;
+
+        render();
+
+    }
+
+}
+
+
+/* ========================================
+   SAVE PRIZE CONFIGURATION
+======================================== */
+
+$("prizeForm").onsubmit = async event=>{
+
+    event.preventDefault();
+
+    if (!authorized || busy) return;
+
+    busy = true;
+
+    render();
+
+    try {
+
+        const prizes = [1,2,3,4,5].map(
+
+            number =>
+                $("prize"+number).value.trim()
+
+        );
+
+        if (prizes.some(prize=>!prize)) {
+
+            throw new Error(
+                "Enter all five prize names."
+            );
+
+        }
+
+        await rpc(
+
+            "blc_raffle_prepare_drawing",
+
+            {p_prizes:prizes}
+
+        );
+
+        await loadState();
+
+        populatePrizeFields();
+
+        $("reviewed").checked = false;
+
+        message(
+            "Prize configuration saved successfully."
+        );
+
+    } catch(error) {
+
+        message(error.message,true);
+
+    } finally {
+
+        busy = false;
+
+        render();
+
+    }
+
+};
+
+
+/* ========================================
+   OFFICIAL ENTRY LOCK
+======================================== */
+
+$("reviewed").onchange = render;
+
+$("lockDrawing").onclick = async ()=>{
+
+    if (
+        !authorized ||
+        busy ||
+        !$("reviewed").checked
+    ) return;
+
+    if (!confirm(
+
+        "Lock the official eligible entries? " +
+
+        "This creates the permanent drawing pool. " +
+
+        "Later contributions or corrections will " +
+
+        "not automatically enter this drawing."
+
+    )) return;
+
+    busy = true;
+
+    render();
+
+    try {
+
+        await rpc(
+
+            "blc_raffle_lock_drawing",
+
+            {p_collection_reviewed:true}
+
+        );
+
+        await loadState();
+
+        $("announcement").textContent =
+
+            "Official entries locked. Ready to draw!";
+
+        message(
+            "The official drawing pool is locked."
+        );
+
+    } catch(error) {
+
+        message(error.message,true);
+
+    } finally {
+
+        busy = false;
+
+        render();
+
+    }
+
+};
+
+
+/* ========================================
+   VISUAL TUMBLER RANDOMIZATION
+
+   These randomly displayed names are
+   animation only. They cannot determine
+   or change the official winning result.
+======================================== */
+
+function visualName(pool) {
+
+    const total = totalEntries(pool);
+
+    if (!total) return "";
+
+    let target = Math.random()*total;
+
+    for (const donor of pool) {
+
+        target -= Number(donor.entry_count);
+
+        if (target<0) {
+
+            return donor.donor_name;
+
+        }
+
+    }
+
+    return pool[pool.length-1].donor_name;
+
+}
+
+function tumble(pool,winner) {
+
+    return new Promise(resolve=>{
+
+        if (reducedMotion) {
+
+            nameRows.forEach((row,index)=>{
+
+                row.textContent = index===2
+
+                    ? winner.donor_name
+
+                    : "";
+
+            });
+
+            resolve();
+
+            return;
+
+        }
+
+        const start = performance.now();
+
+        const duration = 6500;
+
+        let rollingNames = Array.from(
+
+            {length:5},
+
+            ()=>visualName(pool)
+
+        );
+
+        function frame() {
+
+            const progress = Math.min(
+
+                (performance.now()-start)/duration,
+
+                1
+
+            );
+
+            rollingNames.shift();
+
+            rollingNames.push(visualName(pool));
+
+            if (progress>=1) {
+
+                rollingNames[2] = winner.donor_name;
+
+            }
+
+            nameRows.forEach((row,index)=>{
+
+                row.textContent =
+                    rollingNames[index];
+
+            });
+
+            if (progress<1) {
+
+                playTone(
+                    380+(1-progress)*250,
+                    0.035
+                );
+
+                setTimeout(
+
+                    frame,
+
+                    35+Math.pow(progress,4)*440
+
+                );
+
+                return;
+
+            }
+
+            resolve();
+
+        }
+
+        frame();
+
+    });
+
+}
+
+
+/* ========================================
+   OFFICIAL DRAWING SPIN
+======================================== */
+
+$("spin").onclick = async ()=>{
+
+    if (
+        !authorized ||
+        busy ||
+        !["locked","in_progress"]
+            .includes(state.status)
+    ) return;
+
+    const expectedPrize =
+        state.winners.length+1;
+
+    const animationPool =
+
+        state.remaining_donors.map(
+            donor=>({...donor})
+        );
+
+    if (!animationPool.length) return;
+
+    busy = true;
+
+    render();
+
+    $("drum").classList.remove("won");
+
+    $("announcement").textContent =
+
+        "Selecting our next blessed winner...";
+
+    message("");
+
+    try {
+
+        /*
+          Supabase selects and permanently saves
+          the winner before the animation begins.
+        */
+
+        const winner = await rpc(
+
+            "blc_raffle_spin",
+
+            {p_expected_prize:expectedPrize}
+
+        );
+
+        if (!winner.already_selected) {
+
+            await tumble(animationPool,winner);
+
+        } else {
+
+            nameRows[2].textContent =
+                winner.donor_name;
+
+        }
+
+        $("drum").classList.add("won");
+
+        $("announcement").textContent =
+
+            "Congratulations, "+
+            winner.donor_name+"!";
+
+        if (!winner.already_selected) {
+
+            confetti();
+
+            celebrationSound();
+
+        }
+
+        /*
+          Refresh the permanent winner slots
+          and the remaining eligible donor pool.
+        */
+
+        await loadState();
+
+        message(
+
+            winner.already_selected
+
+                ? "Previously recorded winner restored."
+
+                : "Official winner permanently recorded."
+
+        );
+
+    } catch(error) {
+
+        /*
+          The request may have succeeded even
+          if the network response was interrupted.
+          Reload the official state before retrying.
+        */
+
+        try {
+
+            await loadState();
+
+            const recorded = state.winners.find(
+
+                winner =>
+                    Number(winner.prize_order)
+                    === expectedPrize
+
+            );
+
+            if (recorded) {
+
+                nameRows[2].textContent =
+                    recorded.donor_name;
+
+                $("drum").classList.add("won");
+
+                $("announcement").textContent =
+
+                    "Congratulations, "+
+                    recorded.donor_name+"!";
+
+                message(
+                    "Saved winner recovered from Supabase."
+                );
+
+            } else {
+
+                message(error.message,true);
+
+            }
+
+        } catch {
+
+            message(
+
+                "Connection interrupted. Refresh " +
+
+                "official results before another spin.",
+
+                true
+
+            );
+
+            authorized = false;
+
+        }
+
+    } finally {
+
+        busy = false;
+
+        render();
+
+    }
+
+};
+
+
+/* ========================================
+   FULL SCREEN AND PRESENTATION MODE
+======================================== */
+
+$("fullscreen").onclick = async ()=>{
+
+    try {
+
+        if (document.fullscreenElement) {
+
+            await document.exitFullscreen();
+
+        } else {
+
+            await document.documentElement
+                .requestFullscreen();
+
+        }
+
+    } catch {
+
+        message(
+            "Full-screen mode is unavailable.",
+            true
+        );
+
+    }
+
+};
+
+document.addEventListener(
+
+    "fullscreenchange",
+
+    ()=>{
+
+        $("fullscreen").textContent =
+
+            document.fullscreenElement
+
+                ? "Exit Full Screen"
+
+                : "Full Screen";
+
+    }
+
+);
+
+$("presentation").onclick = ()=>{
+
+    const enabled = document.body.classList.toggle(
+
+        "presentation"
+
+    );
+
+    $("presentation").textContent =
+
+        enabled
+
+            ? "Exit Presentation Mode"
+
+            : "Presentation Mode";
+
+};
+
+
+/* ========================================
+   AUTHENTICATION
+======================================== */
+
+$("loginForm").onsubmit = async event=>{
+
+    event.preventDefault();
+
+    if (!db) {
+
+        message(
+            "Configure config.js first.",true
+        );
+
+        return;
+
+    }
+
+    const {error} =
+
+        await db.auth.signInWithPassword({
+
+            email:$("email").value.trim(),
+
+            password:$("password").value
+
+        });
+
+    if (error) {
+
+        message(error.message,true);
+
+        return;
+
+    }
+
+    $("password").value = "";
+
+    await openApp();
+
+};
+
+$("logout").onclick = async ()=>{
+
+    if (busy) return;
+
+    generation++;
+
+    clearPrivateData();
+
+    await db.auth.signOut();
+
+    message("Signed out.");
+
+};
+
+$("refresh").onclick = openApp;
+
+
+/* ========================================
+   INITIALIZE OFFICIAL DRAWING
+======================================== */
+
+populatePrizeFields();
+
+render();
+
+if (!db) {
+
+    message(
+        "Supabase configuration is missing.",true
+    );
+
+} else {
+
+    db.auth.onAuthStateChange(event=>{
+
+        if (event==="SIGNED_OUT") {
+
+            generation++;
+
+            clearPrivateData();
+
+        }
+
+    });
+
+    db.auth.getUser().then(({data})=>{
+
+        if (data?.user) openApp();
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

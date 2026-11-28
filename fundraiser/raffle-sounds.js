@@ -4,6 +4,7 @@
 window.BLCRaffleSounds = (() => {
 
     let enabled = false;
+    let masterVolume = 0.75;
 
     const sounds = {
 
@@ -25,13 +26,14 @@ window.BLCRaffleSounds = (() => {
 
     };
 
-    sounds.drumroll.volume = 0.65;
+    const levels = {
 
-    sounds.applause.volume = 0.90;
+        drumroll: 0.75,
+        applause: 1.00,
+        celebration: 0.65,
+        finale: 1.00
 
-    sounds.celebration.volume = 0.75;
-
-    sounds.finale.volume = 0.95;
+    };
 
     sounds.drumroll.loop = true;
 
@@ -41,6 +43,30 @@ window.BLCRaffleSounds = (() => {
 
     });
 
+    function applyVolume() {
+
+        Object.entries(sounds).forEach(
+            ([name, audio]) => {
+
+                audio.volume =
+                    masterVolume * levels[name];
+
+            }
+        );
+
+    }
+
+    function setVolume(value) {
+
+        masterVolume = Math.max(
+            0,
+            Math.min(1, Number(value) || 0)
+        );
+
+        applyVolume();
+
+    }
+
     function stopSound(name) {
 
         const audio = sounds[name];
@@ -48,7 +74,6 @@ window.BLCRaffleSounds = (() => {
         if (!audio) return;
 
         audio.pause();
-
         audio.currentTime = 0;
 
     }
@@ -61,11 +86,11 @@ window.BLCRaffleSounds = (() => {
 
     async function playSound(name) {
 
-        if (!enabled) return;
+        if (!enabled) return false;
 
         const audio = sounds[name];
 
-        if (!audio) return;
+        if (!audio) return false;
 
         try {
 
@@ -73,13 +98,17 @@ window.BLCRaffleSounds = (() => {
 
             await audio.play();
 
+            return true;
+
         } catch (error) {
 
             console.warn(
-                "Raffle sound unavailable:",
+                "Unable to play raffle sound:",
                 name,
                 error.message
             );
+
+            return false;
 
         }
 
@@ -89,33 +118,31 @@ window.BLCRaffleSounds = (() => {
 
         enabled = true;
 
-        // Unlock audio playback using a user action.
-
         await Promise.allSettled(
 
-            Object.values(sounds).map(async audio => {
+            Object.values(sounds).map(
+                async audio => {
 
-                const originalVolume = audio.volume;
+                    audio.muted = true;
 
-                audio.volume = 0;
+                    try {
 
-                try {
+                        await audio.play();
 
-                    await audio.play();
+                    } finally {
 
-                    audio.pause();
+                        audio.pause();
+                        audio.currentTime = 0;
+                        audio.muted = false;
 
-                    audio.currentTime = 0;
-
-                } finally {
-
-                    audio.volume = originalVolume;
+                    }
 
                 }
-
-            })
+            )
 
         );
+
+        applyVolume();
 
         return enabled;
 
@@ -133,11 +160,13 @@ window.BLCRaffleSounds = (() => {
 
         stopAll();
 
-        playSound("drumroll");
+        return playSound("drumroll");
 
     }
 
-    function celebrateWinner(isFinalWinner = false) {
+    function celebrateWinner(
+        isFinalWinner = false
+    ) {
 
         stopAll();
 
@@ -145,56 +174,77 @@ window.BLCRaffleSounds = (() => {
 
         if (isFinalWinner) {
 
-            playSound("finale");
+            playSound("finale").then(played => {
+
+                if (!played && enabled) {
+
+                    playSound("applause");
+
+                }
+
+            });
 
         } else {
 
             playSound("celebration");
-
             playSound("applause");
 
         }
 
     }
 
-    function setVolume(value) {
-
-        const volume = Math.max(
-            0,
-            Math.min(1, Number(value) || 0)
-        );
-
-        Object.values(sounds).forEach(audio => {
-
-            audio.volume = volume;
-
-        });
-
-    }
-
-    function testApplause() {
+    async function testApplause() {
 
         stopAll();
 
-        playSound("applause");
+        if (!enabled) await enable();
+
+        return playSound("applause");
 
     }
+
+    async function testDrumroll() {
+
+        stopAll();
+
+        if (!enabled) await enable();
+
+        const played =
+            await playSound("drumroll");
+
+        return played;
+
+    }
+
+    async function testFinale() {
+
+        stopAll();
+
+        if (!enabled) await enable();
+
+        return playSound("finale");
+
+    }
+
+    window.addEventListener(
+        "pagehide",
+        stopAll
+    );
+
+    applyVolume();
 
     return {
 
         enable,
-
         disable,
-
         startDrawing,
-
         celebrateWinner,
-
         stopAll,
-
+        stopSound,
         setVolume,
-
         testApplause,
+        testDrumroll,
+        testFinale,
 
         isEnabled: () => enabled
 

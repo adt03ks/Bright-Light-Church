@@ -977,60 +977,29 @@ function populatePrizeFields() {
    SOUND EFFECTS
 ======================================== */
 
-function playTone(
-    frequency,
-    duration=0.05,
-    delay=0
-) {
+/* ========================================
+   MP3 SOUND EFFECTS
+======================================== */
 
-    if (!soundEnabled || !audioContext) {
-        return;
-    }
-
-    const oscillator =
-        audioContext.createOscillator();
-
-    const gain =
-        audioContext.createGain();
-
-    const start =
-        audioContext.currentTime + delay;
-
-    oscillator.type = "sine";
-
-    oscillator.frequency.value = frequency;
-
-    gain.gain.setValueAtTime(0.07,start);
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.001,start+duration
-    );
-
-    oscillator.connect(gain);
-
-    gain.connect(audioContext.destination);
-
-    oscillator.start(start);
-
-    oscillator.stop(start+duration);
-
-}
-
-function celebrationSound() {
-
-    [523,659,784,1047].forEach(
-        (frequency,index)=>{
-
-            playTone(frequency,0.3,index*0.16);
-
-        }
-    );
-
+function playTone() {
+    // Electronic tones are disabled.
+    // The MP3 drumroll replaces them.
 }
 
 $("sound").onclick = async () => {
 
     const audio = window.BLCRaffleSounds;
+
+    if (!audio) {
+
+        message(
+            "Sound controller could not be loaded.",
+            true
+        );
+
+        return;
+
+    }
 
     if (audio.isEnabled()) {
 
@@ -1045,49 +1014,18 @@ $("sound").onclick = async () => {
     $("sound").textContent =
 
         audio.isEnabled()
-
             ? "Sound: On"
-
             : "Sound: Off";
 
-};
+    message(
 
-    soundEnabled = !soundEnabled;
+        audio.isEnabled()
+            ? "Raffle audio enabled."
+            : "Raffle audio disabled."
 
-    if (soundEnabled) {
-
-        try {
-
-            const AudioClass =
-                window.AudioContext ||
-                window.webkitAudioContext;
-
-            if (!AudioClass) {
-                throw new Error("Audio unavailable");
-            }
-
-            audioContext =
-                audioContext || new AudioClass();
-
-            await audioContext.resume();
-
-            playTone(650,0.1);
-
-        } catch {
-
-            soundEnabled = false;
-
-        }
-
-    }
-
-    $("sound").textContent =
-
-        soundEnabled ? "Sound: On" : "Sound: Off";
+    );
 
 };
-
-
 /* ========================================
    WINNER CELEBRATION
 ======================================== */

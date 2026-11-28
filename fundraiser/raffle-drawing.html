@@ -14,6 +14,7 @@
 <title>Bright Light Church | Official Raffle Drawing</title>
 
 <script src="config.js"></script>
+<script src="raffle-sounds.js"></script>
 
 <style>
 
@@ -711,11 +712,46 @@ footer {
             </button>
 
             <button id="sound"
-                    class="secondary">
+        class="secondary">
 
-                Sound: Off
+    Sound: Off
 
-            </button>
+</button>
+
+<button id="stopAudio"
+        class="secondary"
+        onclick="window.BLCRaffleSounds.stopAll()">
+
+    Stop Audio
+
+</button>
+
+<div style="max-width:300px;margin:15px auto">
+
+    <label for="raffleVolume">
+
+        Sound Volume
+
+    </label>
+
+    <input
+        id="raffleVolume"
+        type="range"
+        min="0"
+        max="100"
+        value="75"
+        style="width:100%;accent-color:#e8c47d"
+        oninput="window.BLCRaffleSounds.setVolume(this.value/100)"
+    >
+
+</div>
+
+<a href="raffle-sound-test.html"
+   class="linkbtn secondary admin-only">
+
+    Sound Check
+
+</a>
 
         </div>
 
@@ -993,6 +1029,28 @@ function celebrationSound() {
 }
 
 $("sound").onclick = async () => {
+
+    const audio = window.BLCRaffleSounds;
+
+    if (audio.isEnabled()) {
+
+        audio.disable();
+
+    } else {
+
+        await audio.enable();
+
+    }
+
+    $("sound").textContent =
+
+        audio.isEnabled()
+
+            ? "Sound: On"
+
+            : "Sound: Off";
+
+};
 
     soundEnabled = !soundEnabled;
 
@@ -1595,7 +1653,7 @@ function tumble(pool,winner) {
 
         const start = performance.now();
 
-        const duration = 6500;
+        const duration = 8000;
 
         let rollingNames = Array.from(
 
@@ -1715,7 +1773,11 @@ $("spin").onclick = async ()=>{
 
         if (!winner.already_selected) {
 
-            await tumble(animationPool,winner);
+            window.BLCRaffleSounds.startDrawing();
+
+await tumble(animationPool,winner);
+
+window.BLCRaffleSounds.stopSound("drumroll");
 
         } else {
 
@@ -1735,7 +1797,9 @@ $("spin").onclick = async ()=>{
 
             confetti();
 
-            celebrationSound();
+           window.BLCRaffleSounds.celebrateWinner(
+    expectedPrize === 5
+);
 
         }
 
@@ -1814,13 +1878,15 @@ $("spin").onclick = async ()=>{
 
         }
 
-    } finally {
+   } finally {
 
-        busy = false;
+    window.BLCRaffleSounds.stopSound("drumroll");
 
-        render();
+    busy = false;
 
-    }
+    render();
+
+}
 
 };
 

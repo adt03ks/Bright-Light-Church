@@ -1591,7 +1591,9 @@ function tumble(pool,winner) {
 
         const start = performance.now();
 
-        const duration = 8000;
+        const duration =
+    window.BLCRaffleSounds?.getDrumrollDuration()
+    || 8000;
 
         let rollingNames = Array.from(
 
@@ -1711,11 +1713,9 @@ $("spin").onclick = async ()=>{
 
         if (!winner.already_selected) {
 
-            window.BLCRaffleSounds.startDrawing();
+            window.BLCRaffleSounds?.startDrawing();
 
 await tumble(animationPool,winner);
-
-window.BLCRaffleSounds.stopSound("drumroll");
 
         } else {
 

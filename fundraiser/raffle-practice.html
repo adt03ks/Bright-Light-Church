@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 
 <title>Bright Light Church | Practice Raffle Drawing</title>
+    <script src="raffle-sounds.js"></script>
 
 <style>
 
@@ -598,98 +599,57 @@ function pickDonor() {
    SOUND EFFECTS
 ===================================== */
 
-function playTone(
-    frequency,
-    duration = 0.05,
-    delay = 0
-) {
+/* =====================================
+   MP3 SOUND EFFECTS
+===================================== */
 
-    if (!soundEnabled || !audioContext) {
-        return;
-    }
-
-    const oscillator =
-        audioContext.createOscillator();
-
-    const gain =
-        audioContext.createGain();
-
-    const start =
-        audioContext.currentTime + delay;
-
-    oscillator.type = "sine";
-
-    oscillator.frequency.value = frequency;
-
-    gain.gain.setValueAtTime(0.08, start);
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        start + duration
-    );
-
-    oscillator.connect(gain);
-
-    gain.connect(audioContext.destination);
-
-    oscillator.start(start);
-
-    oscillator.stop(start + duration);
-
+function playTone() {
+    // Original electronic tones disabled.
 }
 
 function celebrationSound() {
 
-    [523, 659, 784, 1047].forEach(
-        (frequency, index) => {
+    window.BLCRaffleSounds?.celebrateWinner(
 
-            playTone(
-                frequency,
-                0.3,
-                index * 0.16
-            );
+        winners.length === prizes.length
 
-        }
     );
 
 }
 
-$("sound").addEventListener("click", async () => {
+$("sound").addEventListener(
+    "click",
+    async () => {
 
-    soundEnabled = !soundEnabled;
+        const audio = window.BLCRaffleSounds;
 
-    if (soundEnabled) {
+        if (!audio) {
 
-        try {
+            $("announcement").textContent =
+                "Audio controller unavailable.";
 
-            const AudioClass =
-                window.AudioContext ||
-                window.webkitAudioContext;
-
-            if (!AudioClass) {
-                throw new Error("Audio unavailable");
-            }
-
-            audioContext =
-                audioContext || new AudioClass();
-
-            await audioContext.resume();
-
-            playTone(650, 0.1);
-
-        } catch {
-
-            soundEnabled = false;
+            return;
 
         }
 
+        if (audio.isEnabled()) {
+
+            audio.disable();
+
+        } else {
+
+            await audio.enable();
+
+        }
+
+        $("sound").textContent =
+
+            audio.isEnabled()
+                ? "Sound: On"
+                : "Sound: Off";
+
     }
-
-    $("sound").textContent =
-        soundEnabled ? "Sound: On" : "Sound: Off";
-
-});
-
+);
 /* =====================================
    UPDATE WINNER SLOTS
 ===================================== */
@@ -954,6 +914,8 @@ $("spin").addEventListener("click", () => {
 
     const chosen = pickDonor();
 
+window.BLCRaffleSounds?.startDrawing();
+
     const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -975,7 +937,7 @@ $("spin").addEventListener("click", () => {
 
     const startTime = performance.now();
 
-    const duration = 6000;
+    const duration = 8000;
 
     let rollingNames = Array.from(
 
@@ -1082,6 +1044,7 @@ document.addEventListener(
     }
 );
 
+
 /* =====================================
    RESET PRACTICE DRAWING
 ===================================== */
@@ -1095,6 +1058,9 @@ $("reset").addEventListener("click", () => {
     if (!confirm("Reset the practice drawing?")) {
         return;
     }
+
+    // Stop all drumroll and celebration sounds.
+    window.BLCRaffleSounds?.stopAll();
 
     donorPool = initialDonors.map(donor => ({
         ...donor

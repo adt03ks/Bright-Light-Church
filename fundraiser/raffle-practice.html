@@ -937,7 +937,9 @@ window.BLCRaffleSounds?.startDrawing();
 
     const startTime = performance.now();
 
-    const duration = 8000;
+    const duration =
+    window.BLCRaffleSounds?.getDrumrollDuration()
+    || 8000;
 
     let rollingNames = Array.from(
 

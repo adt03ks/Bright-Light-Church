@@ -35,7 +35,7 @@ window.BLCRaffleSounds = (() => {
 
     };
 
-    sounds.drumroll.loop = true;
+    sounds.drumroll.loop = false;
 
     Object.values(sounds).forEach(audio => {
 
@@ -233,6 +233,20 @@ window.BLCRaffleSounds = (() => {
 
     applyVolume();
 
+function getDrumrollDuration() {
+
+    const duration = sounds.drumroll.duration;
+
+    if (Number.isFinite(duration) && duration > 0) {
+
+        return duration * 1000;
+
+    }
+
+    return 8000;
+
+}
+    
     return {
 
         enable,
@@ -245,7 +259,8 @@ window.BLCRaffleSounds = (() => {
         testApplause,
         testDrumroll,
         testFinale,
-
+        getDrumrollDuration,
+        
         isEnabled: () => enabled
 
     };

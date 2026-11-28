@@ -1,0 +1,448 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport"
+      content="width=device-width,initial-scale=1">
+
+<meta name="robots"
+      content="noindex,nofollow">
+
+<title>Bright Light Church | Raffle Sound Test</title>
+
+<script src="raffle-sounds.js"></script>
+
+<style>
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+
+    margin:0;
+
+    background:radial-gradient(
+        ellipse at top,
+        #293f60,
+        #091323 80%
+    );
+
+    color:white;
+
+    font-family:system-ui,Arial,sans-serif;
+
+    min-height:100vh;
+
+}
+
+main {
+
+    max-width:850px;
+
+    padding:30px 20px;
+
+    margin:auto;
+
+    text-align:center;
+
+}
+
+h1,h2 {
+
+    color:#e8c47d;
+
+    font-family:Georgia,serif;
+
+}
+
+.eyebrow {
+
+    color:#e8c47d;
+
+    font-size:12px;
+
+    font-weight:800;
+
+    letter-spacing:4px;
+
+}
+
+.card {
+
+    background:#17263d;
+
+    border:1px solid #b08b46;
+
+    border-radius:16px;
+
+    padding:25px;
+
+    margin:24px 0;
+
+}
+
+.grid {
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:14px;
+
+}
+
+button,a {
+
+    display:inline-block;
+
+    background:#e8c47d;
+
+    color:#091323;
+
+    border:0;
+
+    padding:16px;
+
+    border-radius:9px;
+
+    font:inherit;
+
+    font-weight:800;
+
+    cursor:pointer;
+
+    text-decoration:none;
+
+}
+
+button:hover {
+
+    filter:brightness(1.12);
+
+}
+
+.secondary {
+
+    background:#263950;
+
+    border:1px solid #64748b;
+
+    color:white;
+
+}
+
+.stop {
+
+    background:#9d303b;
+
+    color:white;
+
+    width:100%;
+
+    margin-top:18px;
+
+}
+
+input[type="range"] {
+
+    width:100%;
+
+    accent-color:#e8c47d;
+
+}
+
+#volumeValue {
+
+    font-size:32px;
+
+    color:#e8c47d;
+
+    font-weight:800;
+
+}
+
+#status {
+
+    min-height:30px;
+
+    color:#e8c47d;
+
+    font-weight:700;
+
+}
+
+.muted {
+
+    color:#b7c5d9;
+
+    font-size:13px;
+
+}
+
+footer {
+
+    color:#b7c5d9;
+
+    font-size:12px;
+
+    margin-top:30px;
+
+}
+
+@media(max-width:600px) {
+
+    .grid {
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<div class="eyebrow">
+
+    BRIGHT LIGHT CHURCH
+
+</div>
+
+<h1>Annual Fundraiser</h1>
+
+<h2>Sound Check & Audio Controls</h2>
+
+<p class="muted">
+
+    Test the raffle celebration sounds before service.
+
+    This page does not select or record official winners.
+
+</p>
+
+<section class="card">
+
+    <h2>Master Volume</h2>
+
+    <div id="volumeValue">75%</div>
+
+    <input id="volume"
+           type="range"
+           min="0"
+           max="100"
+           value="75"
+           aria-label="Master volume">
+
+    <p class="muted">
+
+        Adjust the volume to suit the church's sound system.
+
+    </p>
+
+</section>
+
+<section class="card">
+
+    <h2>Test Sound Effects</h2>
+
+    <div class="grid">
+
+        <button id="drumroll">
+
+            🥁 Test Drumroll
+
+        </button>
+
+        <button id="applause">
+
+            👏 Test Audience Applause
+
+        </button>
+
+        <button id="celebration">
+
+            🎉 Test Winner Celebration
+
+        </button>
+
+        <button id="finale">
+
+            🏆 Test Grand Finale
+
+        </button>
+
+    </div>
+
+    <button id="stop" class="stop">
+
+        ■ STOP ALL SOUNDS
+
+    </button>
+
+    <p id="status" role="status">
+
+        Select a sound to begin testing.
+
+    </p>
+
+</section>
+
+<a href="raffle-practice.html"
+   class="secondary">
+
+    Practice Drawing
+
+</a>
+
+<a href="raffle-drawing.html"
+   class="secondary">
+
+    Official Drawing
+
+</a>
+
+<a href="admin.html"
+   class="secondary">
+
+    Combined Ledger
+
+</a>
+
+<footer>
+
+    Bright Light Church · Anahuac, Texas
+
+    <br>
+
+    Annual Fundraiser 2026
+
+</footer>
+
+</main>
+
+<script>
+
+const audio = window.BLCRaffleSounds;
+
+const $ = id =>
+    document.getElementById(id);
+
+let stopTimer = null;
+
+function clearStopTimer() {
+
+    clearTimeout(stopTimer);
+
+    stopTimer = null;
+
+}
+
+function stopAudio() {
+
+    clearStopTimer();
+
+    audio.stopAll();
+
+    $("status").textContent =
+        "All sounds stopped.";
+
+}
+
+$("volume").oninput = () => {
+
+    const volume =
+        Number($("volume").value);
+
+    audio.setVolume(volume / 100);
+
+    $("volumeValue").textContent =
+        volume + "%";
+
+};
+
+$("drumroll").onclick = async () => {
+
+    clearStopTimer();
+
+    const played =
+        await audio.testDrumroll();
+
+    $("status").textContent = played
+
+        ? "Playing dramatic drumroll..."
+
+        : "Drumroll could not be played.";
+
+    if (played) {
+
+        stopTimer =
+            setTimeout(stopAudio, 8000);
+
+    }
+
+};
+
+$("applause").onclick = async () => {
+
+    clearStopTimer();
+
+    const played =
+        await audio.testApplause();
+
+    $("status").textContent = played
+
+        ? "Playing audience applause..."
+
+        : "Applause could not be played.";
+
+};
+
+$("celebration").onclick = async () => {
+
+    clearStopTimer();
+
+    if (!audio.isEnabled()) {
+
+        await audio.enable();
+
+    }
+
+    audio.celebrateWinner(false);
+
+    $("status").textContent =
+        "Winner celebration requested.";
+
+};
+
+$("finale").onclick = async () => {
+
+    clearStopTimer();
+
+    const played =
+        await audio.testFinale();
+
+    $("status").textContent = played
+
+        ? "Playing grand finale celebration..."
+
+        : "Grand finale could not be played.";
+
+};
+
+$("stop").onclick = stopAudio;
+
+</script>
+
+</body>
+
+</html>

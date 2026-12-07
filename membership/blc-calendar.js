@@ -94,8 +94,10 @@
     return [
       ...events
         .filter(event =>
-          event.event_date === day &&
-          isUpcomingChurchEvent(event)
+          event.event_date <= day &&
+(event.end_date || event.event_date) >= day &&
+day >= churchToday() &&
+isUpcomingChurchEvent(event)
         )
         .map(event => ({
           kind: 'event',
@@ -571,7 +573,7 @@ function renderDetails() {
     if(!db){status.textContent='Calendar configuration is missing. Contact the website administrator.';renderDays();renderBirthdays();return;}
     try{
       const [e,b]=await Promise.all([
-       db.rpc('blc_public_calendar_events_v2', {
+       db.rpc('blc_public_calendar_events_v3', {
   p_start_date: start,
   p_end_date: end
 }),

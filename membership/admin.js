@@ -40,7 +40,10 @@ for (const field of [
     'postal_code',
     'spouse_name_text'
 ]) {
-    form.elements[field].value = m[field] || '';form.elements.new_household_name.value='';syncMinorCheckbox(form);fillSelect('editSpouse',roster,m.spouse_member_id,m.id);fillSelect('editHousehold',households,m.household_id,null);byId('householdMembers').replaceChildren();byId('profileCard').scrollIntoView({behavior:'smooth',block:'start'});}
+    form.elements[field].value = m[field] || '';
+}
+                      
+form.elements.new_household_name.value='';syncMinorCheckbox(form);fillSelect('editSpouse',roster,m.spouse_member_id,m.id);fillSelect('editHousehold',households,m.household_id,null);byId('householdMembers').replaceChildren();byId('profileCard').scrollIntoView({behavior:'smooth',block:'start'});}
 function showHousehold(id){const h=households.find(x=>x.id===id);if(!h)return;const container=byId('householdMembers');container.replaceChildren();const heading=document.createElement('h3');heading.textContent=h.household_name;container.append(heading);const people=roster.filter(m=>m.household_id===id);for(const p of people){const div=document.createElement('div');div.className='family-row';div.append(linkButton(displayName(p),()=>openCard(p.id)));appendMinorBadge(div,p.date_of_birth);div.append(document.createTextNode(' — '+p.membership_status));container.append(div);}if(!people.length)textRow(container,'Members','No linked members currently loaded');container.scrollIntoView({behavior:'smooth',block:'nearest'});}
 async function householdFor(form){const name=form.elements.new_household_name.value.trim();if(!name)return {id:form.elements.household_id.value||null};if(name.length<3||name.length>160)throw new Error('Household name must have 3–160 characters.');const match=households.find(h=>h.household_name.trim().toLowerCase()===name.toLowerCase());if(match)return {id:match.id};const {data,error}=await client.from('blc_households').insert({household_name:name}).select('id').single();if(error)throw error;return {id:data.id};}
 byId('loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const {error}=await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});if(error)return notify(error.message,true);notify('Signed in.');await refreshAdmin();});

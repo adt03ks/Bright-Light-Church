@@ -73,7 +73,186 @@
         Leave blank to use the first name.
     </small>
 </label><label>Email<input name="email" type="email"></label><label>Phone<input name="phone"></label><label>Birth date<input name="date_of_birth" type="date"></label><label>Wedding anniversary<input name="anniversary_date" type="date"></label><label class="minor-checkbox"><input name="minor_confirm" type="checkbox"> Minor (under 18)<small>Derived from birth date; automatically removed at 18.</small></label><label>Street address<input name="street_address"></label><label>City<input name="city"></label><label>State<input name="state"></label><label>Postal code<input name="postal_code"></label><label>Spouse name (unlinked)<input name="spouse_name_text"></label><label>Spouse member profile<select name="spouse_member_id" id="editSpouse"><option value="">Not linked</option></select></label><label>Household<select name="household_id" id="editHousehold"><option value="">Unassigned</option></select></label><label>New household name<input name="new_household_name" placeholder="Cornelius Brown Household"></label></div><button type="submit">Save changes</button></form>
-<h3>Household Members</h3>
+
+<!-- BIRTHDAY ANNOUNCEMENT MANAGEMENT -->
+
+<style>
+.blc-birthday-admin {
+    margin: 30px 0;
+    padding: 25px;
+    background: #101923;
+    border: 1px solid #48586c;
+    border-radius: 12px;
+}
+
+.blc-birthday-admin h3 {
+    color: #e7bf6b;
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.blc-birthday-admin p {
+    color: #b7c8da;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.blc-birthday-upload {
+    display: block;
+    padding: 25px;
+    margin: 20px 0;
+    border: 2px dashed #64748b;
+    border-radius: 10px;
+    background: #192330;
+    text-align: center;
+}
+
+.blc-birthday-upload:hover {
+    border-color: #e7bf6b;
+}
+
+#birthdayImagePreview {
+    display: block;
+    max-width: 650px;
+    width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    margin: 20px auto;
+    border: 1px solid #bfa467;
+    border-radius: 10px;
+}
+
+#birthdayImagePreview[hidden] {
+    display: none !important;
+}
+
+.blc-birthday-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#saveBirthdayImage {
+    background: #bfa467;
+    color: #101923;
+    font-weight: 700;
+}
+
+#removeBirthdayImage {
+    background: #71333b;
+    color: #ffffff;
+}
+
+#birthdayImageStatus {
+    color: #e7bf6b;
+    font-weight: 600;
+}
+
+.blc-birthday-note {
+    padding: 14px;
+    border-left: 3px solid #bfa467;
+    background: #192330;
+    margin-top: 18px;
+}
+
+@media(max-width:600px) {
+    .blc-birthday-admin {
+        padding: 16px;
+    }
+
+    .blc-birthday-actions button {
+        width: 100%;
+    }
+}
+</style>
+
+<section class="blc-birthday-admin">
+
+    <h3>Birthday Announcement</h3>
+
+    <p>
+        Celebrate this member's birthday with an optional
+        personalized announcement image.
+    </p>
+
+    <p id="birthdayMemberName"></p>
+
+    <p id="birthdayAnnouncementDates"></p>
+
+    <p id="birthdayConsentStatus"></p>
+
+    <img
+        id="birthdayImagePreview"
+        alt="Birthday announcement preview"
+        hidden
+    >
+
+    <label class="blc-birthday-upload">
+
+        <strong>
+            Upload or Replace Birthday Image
+        </strong>
+
+        <p>
+            JPG, PNG, WebP or GIF · Maximum 5 MB
+        </p>
+
+        <input
+            type="file"
+            id="birthdayImageInput"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+        >
+
+    </label>
+
+    <div class="blc-birthday-actions">
+
+        <button
+            type="button"
+            id="saveBirthdayImage"
+            disabled
+        >
+            Save Birthday Image
+        </button>
+
+        <button
+            type="button"
+            id="removeBirthdayImage"
+            disabled
+        >
+            Remove Birthday Image
+        </button>
+
+    </div>
+
+    <p
+        id="birthdayImageStatus"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+    <div class="blc-birthday-note">
+
+        <p>
+            Birthday announcements begin seven days before
+            the birthday and remain visible through the
+            end of the birthday in Central Time.
+        </p>
+
+        <p>
+            Images are optional. Public announcements
+            require the member's existing publication
+            consent.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- END BIRTHDAY ANNOUNCEMENT MANAGEMENT -->
+
+  <h3>Household Members</h3>
 
 <div id="householdMembers"></div>
 

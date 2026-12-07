@@ -360,8 +360,14 @@ const titleLink = el(
   event.event_title || 'Church Event'
 );
 
+
 titleLink.href =
-  `events.html?event=${encodeURIComponent(event.event_id)}&date=${encodeURIComponent(event.event_date)}`;
+    event.announcement_type === 'birthday'
+
+        ? `events.html?date=${encodeURIComponent(event.event_date)}`
+
+        : `events.html?event=${encodeURIComponent(event.event_id)}&date=${encodeURIComponent(event.event_date)}`;
+
 
 eventHeading.append(titleLink);
 
@@ -369,7 +375,11 @@ copy.append(
   el(
     'div',
     'blc-carousel-label',
-    'Upcoming Church Event'
+   event.announcement_type === 'birthday'
+    ? 'Celebrating Our Church Family'
+    : event.event_date < churchNow().date
+        ? 'Happening Now'
+        : 'Upcoming Church Event'
   ),
 
   eventHeading,
@@ -377,10 +387,26 @@ copy.append(
   el(
     'p',
     'blc-carousel-meta',
-    formatDate(event.event_date) +
-    (event.start_time
-      ? ` · ${formatTime(event.start_time)} CT`
-      : '')
+   
+formatDate(event.event_date) +
+
+(
+    event.end_date &&
+    event.end_date !== event.event_date
+
+        ? ' – ' + formatDate(event.end_date)
+
+        : ''
+) +
+
+(
+    event.start_time
+
+        ? ` · ${formatTime(event.start_time)} CT`
+
+        : ''
+)
+
   )
 );
 
@@ -412,11 +438,23 @@ copy.append(
     );
 
    
+
 const eventPageUrl =
+    event.announcement_type === 'birthday'
+
+        ? `events.html?date=${encodeURIComponent(event.event_date)}`
+
+        : `events.html?event=${encodeURIComponent(event.event_id)}&date=${encodeURIComponent(event.event_date)}`;
+
   `events.html?event=${encodeURIComponent(event.event_id)}&date=${encodeURIComponent(event.event_date)}`;
 
 detailsLink.href = eventPageUrl;
+if (event.announcement_type === 'birthday') {
 
+    detailsLink.textContent =
+        'View Birthday Celebration →';
+
+}
 
     copy.append(detailsLink);
     slide.append(dateBox, copy);
@@ -464,7 +502,7 @@ slide.append(imageLink);
     controls.hidden = events.length < 2;
 
     count.textContent =
-      `Event ${currentIndex + 1} of ${events.length}`;
+      `Announcement ${currentIndex + 1} of ${events.length}`;
 
     renderDots();
     updatePauseButton();
@@ -501,25 +539,135 @@ slide.append(imageLink);
     loading = true;
 
     try {
-const { data, error } = await db.rpc(
-  'blc_public_upcoming_events'
-);
 
-      if (error) throw error;
+const [eventResult, birthdayResult] =
+    await Promise.all([
 
-      const upcoming = (Array.isArray(data) ? data : [])
-        .filter(isUpcoming)
-        .sort((a, b) => {
-          const first =
-            `${a.event_date} ${normalizeTime(a.start_time)}`;
+        db.rpc(
+            'blc_public_upcoming_events_v2'
+        ),
 
-          const second =
-            `${b.event_date} ${normalizeTime(b.start_time)}`;
+        db.rpc(
+            'blc_public_birthday_announcements'
+        )
 
-          return first.localeCompare(second);
-        });
+    ]);
 
-      const signature = JSON.stringify(upcoming);
+if (eventResult.error) {
+    throw eventResult.error;
+}
+
+if (birthdayResult.error) {
+    console.warn(
+        '[BLC Birthdays]',
+        birthdayResult.error
+    );
+}
+
+const churchEvents = (
+    Array.isArray(eventResult.data)
+        ? eventResult.data
+        : []
+).map(event => ({
+    ...event,
+    announcement_type: 'event'
+}));
+
+const birthdayEvents = (
+    Array.isArray(birthdayResult.data)
+        ? birthdayResult.data
+        : []
+).map(birthday => {
+
+    let imageUrl = null;
+
+    if (birthday.image_path) {
+
+        const { data } = db.storage
+            .from('blc-site-images')
+            .getPublicUrl(birthday.image_path);
+
+        imageUrl = data?.publicUrl || null;
+
+    }
+
+    return {
+
+        event_id:
+            'birthday-' +
+            birthday.birthday_on +
+            '-' +
+            birthday.display_name,
+
+        announcement_type: 'birthday',
+
+        event_title:
+            'Happy Birthday, ' +
+            birthday.display_name + '!',
+
+        event_date: birthday.birthday_on,
+
+        end_date: birthday.birthday_on,
+
+        announcement_start:
+            birthday.announcement_start,
+
+        start_time: null,
+
+        end_time: null,
+
+        event_location: null,
+
+        event_description:
+            'Join the Bright Light Church family ' +
+            'in celebrating ' +
+            birthday.display_name +
+            ' on this special occasion. ' +
+            'May God continue to bless you ' +
+            'with joy, peace, good health, ' +
+            'and many more wonderful years.',
+
+        flyer_url: imageUrl,
+
+        display_name: birthday.display_name
+
+    };
+
+});
+
+const upcoming = [
+
+    ...churchEvents,
+
+    ...birthdayEvents
+
+]
+.filter(event => {
+
+    if (
+        event.announcement_type === 'birthday' &&
+        event.announcement_start > churchNow().date
+    ) {
+        return false;
+    }
+
+    return isUpcoming(event);
+
+})
+.sort((a, b) => {
+
+    const first =
+        `${a.event_date} ${normalizeTime(a.start_time)}`;
+
+    const second =
+        `${b.event_date} ${normalizeTime(b.start_time)}`;
+
+    return first.localeCompare(second);
+
+});
+
+const signature = JSON.stringify(upcoming);
+
 
       if (signature !== lastSignature ||
           JSON.stringify(events) !== signature) {

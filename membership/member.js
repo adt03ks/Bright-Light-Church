@@ -280,10 +280,10 @@ profileForm.addEventListener(
         throw new Error('Sign in first.');
       }
 
-      validateMinor(event.currentTarget);
+     validateMinor(profileForm);
 
-      const payload =
-        memberPayload(event.currentTarget);
+const payload =
+  memberPayload(profileForm);
 
       // Existing linked member:
       // Save personal information.
@@ -292,7 +292,21 @@ profileForm.addEventListener(
 
         const { error } = await client
           .from('blc_members')
-          .update(payload)
+         .update({
+  first_name: payload.first_name,
+  last_name: payload.last_name,
+  preferred_name: payload.preferred_name,
+  email: payload.email,
+  phone: payload.phone,
+  date_of_birth: payload.date_of_birth,
+  anniversary_date: payload.anniversary_date,
+  street_address: payload.street_address,
+  city: payload.city,
+  state: payload.state,
+  postal_code: payload.postal_code,
+  spouse_name_text: payload.spouse_name_text,
+  household_name_text: payload.household_name_text
+})
           .eq('id', memberId)
           .eq('auth_user_id', user.id);
 

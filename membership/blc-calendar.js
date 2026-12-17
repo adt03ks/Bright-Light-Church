@@ -647,7 +647,184 @@ currentMonth = {
 
 selected = validRequestedDate;
 
-  
+    /* BLC FEATURED EVENTS — insert immediately BEFORE the original shell(); call. */
+  (() => {
+    const originalShell = shell;
+    const originalRenderDays = renderDays;
+    const originalRenderDetails = renderDetails;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const style = document.createElement('style');
+    style.textContent = `
+      #blc-events-calendar .blc-featured-events[hidden],
+      #blc-events-calendar .blc-featured-controls[hidden],
+      #blc-events-calendar .blc-featured-key[hidden] {display:none!important}
+      #blc-events-calendar .blc-featured-events {margin:26px 0 0;min-width:0;text-align:left;border:1px solid #c6a66e;border-radius:14px;overflow:hidden;background:#fffaf2;color:#142e42;box-shadow:0 15px 36px rgba(0,0,0,.18)}
+      #blc-events-calendar .blc-featured-header {display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 24px;background:linear-gradient(110deg,#f3e4c6,#d7b47b);border-bottom:1px solid #c6a66e}
+      #blc-events-calendar .blc-featured-header .blc-featured-kicker {margin:0 0 4px;color:#684b21;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+      #blc-events-calendar .blc-featured-header h3 {margin:0;color:#142e42;font:600 clamp(23px,3vw,34px)/1.2 'Playfair Display',Georgia,serif}
+      #blc-events-calendar .blc-featured-controls {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+      #blc-events-calendar .blc-featured-controls button {font:700 13px 'DM Sans',Arial,sans-serif;background:#fffaf0;border:1px solid #b39360;border-radius:7px;color:#142e42;min-height:40px;min-width:40px;padding:8px 12px;cursor:pointer}
+      #blc-events-calendar .blc-featured-controls button:hover {background:#142e42;color:white}
+      #blc-events-calendar .blc-featured-controls button:focus-visible,#blc-events-calendar .blc-featured-open:focus-visible,#blc-events-calendar .blc-featured-link:focus-visible {outline:3px solid #326481;outline-offset:3px}
+      #blc-events-calendar .blc-featured-count {font-size:12px;font-weight:700;color:#142e42;white-space:nowrap}
+      #blc-events-calendar .blc-featured-track {display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;direction:ltr;background:#101f2d;min-width:0}
+      #blc-events-calendar .blc-featured-track::-webkit-scrollbar {display:none}
+      #blc-events-calendar .blc-featured-slide {flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;background:#fffaf2}
+      #blc-events-calendar .blc-featured-open {display:block;width:100%;border:0;padding:0;background:#101f2d;cursor:pointer;color:#fff;font:inherit}
+      #blc-events-calendar .blc-featured-image {display:block;width:100%;height:clamp(230px,52vw,650px);object-fit:contain;object-position:center;background:#101f2d}
+      #blc-events-calendar .blc-featured-no-image {min-height:clamp(150px,23vw,260px);display:grid;place-content:center;gap:10px;padding:28px;background:radial-gradient(ellipse at top right,#344755,#101f2d 65%);font:500 clamp(24px,4vw,40px)/1.25 'Playfair Display',Georgia,serif;text-align:center;color:#f3dfb8}
+      #blc-events-calendar .blc-featured-copy {padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;flex:1}
+      #blc-events-calendar .blc-featured-copy h4 {font:600 clamp(22px,3vw,31px)/1.25 'Playfair Display',Georgia,serif;margin:4px 0 8px;color:#142e42}
+      #blc-events-calendar .blc-featured-copy p {margin:4px 0;color:#46596a;font-size:14px;line-height:1.55}
+      #blc-events-calendar .blc-featured-copy .blc-featured-date {font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#78551f}
+      #blc-events-calendar .blc-featured-link {font:700 13px 'DM Sans',Arial,sans-serif;background:#142e42;color:#fff;border:1px solid #142e42;border-radius:5px;padding:13px 19px;cursor:pointer}
+      #blc-events-calendar .blc-featured-link:hover {background:#d7b47b;color:#142e42}
+      #blc-events-calendar .blc-calendar-day.is-featured {background:#e8cf9f!important;border:2px solid #a67936!important;box-shadow:inset 0 0 0 1px #fff7e4;color:#152e42}
+      #blc-events-calendar .blc-calendar-day.is-featured.is-selected {outline:2px solid #183b53;outline-offset:-3px}
+      #blc-events-calendar .blc-featured-key {display:inline-flex;align-items:center;gap:6px;color:inherit}
+      #blc-events-calendar .blc-featured-key i {width:11px;height:11px;background:#e8cf9f;border:1px solid #a67936;border-radius:3px;display:inline-block}
+      #blc-events-calendar.has-featured-events .blc-calendar-event-thumbnail {display:none}
+      @media(max-width:600px){#blc-events-calendar .blc-featured-header,#blc-events-calendar .blc-featured-copy{padding:14px}#blc-events-calendar .blc-featured-events{margin-top:17px}#blc-events-calendar .blc-featured-image{height:clamp(200px,65vw,430px)}#blc-events-calendar .blc-featured-link{width:100%}}
+    `;
+    document.head.append(style);
+    let section, track, controls, count, pause, legendKey;
+    let slides = [], active = 0, signature = '', lastSelected, lastMonth;
+    let paused = reduceMotion.matches, lastInteraction = 0, scrollTimer;
+    const eventKey = e => String(e.event_id ?? `${e.event_date}|${e.event_title}`);
+    const monthKey = () => `${currentMonth.year}-${currentMonth.month}`;
+    const includesDay = (event, day) => !!day && day >= churchToday() && event.event_date <= day && (event.end_date || event.event_date) >= day;
+    const markInteraction = () => { lastInteraction = Date.now(); };
+
+    function highlight() {
+      const event = slides[active];
+      mount.querySelectorAll('.blc-calendar-day[data-feature-date]').forEach(day => {
+        day.classList.toggle('is-featured', !!event && isUpcomingChurchEvent(event) && includesDay(event, day.dataset.featureDate));
+      });
+      if (count) count.textContent = slides.length ? `${active + 1} / ${slides.length}` : '';
+      if (legendKey) legendKey.hidden = !slides.length;
+    }
+    function syncPause() {
+      pause.textContent = paused ? 'Play' : 'Pause';
+      pause.setAttribute('aria-label', paused ? 'Play automatic event rotation' : 'Pause automatic event rotation');
+    }
+    function go(index, smooth = false) {
+      if (!slides.length) { highlight(); return; }
+      active = (index + slides.length) % slides.length;
+      track.scrollTo({left: active * track.clientWidth, behavior: smooth && !reduceMotion.matches ? 'smooth' : 'instant'});
+      highlight();
+    }
+    function matchDate(day, preserve = false) {
+      if (preserve && slides[active] && includesDay(slides[active], day)) return;
+      const i = slides.findIndex(event => includesDay(event, day));
+      if (i >= 0) { markInteraction(); go(i); }
+    }
+    function dateRange(event) {
+      const end = event.end_date || event.event_date;
+      return end !== event.event_date ? `${dateLabel(event.event_date)} – ${dateLabel(end)}` : dateLabel(event.event_date);
+    }
+    function buildSlide(event) {
+      const slide = el('article','blc-featured-slide');
+      const open = el('button','blc-featured-open');
+      open.type = 'button';
+      open.setAttribute('aria-label',`View details for ${event.event_title}`);
+      open.addEventListener('click', () => { markInteraction(); openEventDetails(event); });
+      const fallback = () => open.replaceChildren(el('span','blc-featured-no-image',event.event_title));
+      const url = event.flyer_url && link(event.flyer_url,'');
+      if (url) {
+        const image = el('img','blc-featured-image');
+        image.src = url.href; image.alt = `${event.event_title} promotional flyer`; image.decoding = 'async';
+        image.addEventListener('error',fallback,{once:true});
+        open.append(image);
+      } else fallback();
+      const copy = el('div','blc-featured-copy');
+      const info = el('div');
+      info.append(el('p','blc-featured-date',dateRange(event)),el('h4','',event.event_title));
+      if (event.start_time) info.append(el('p','',niceTime(event.start_time)+(event.end_time ? ' – '+niceTime(event.end_time) : '')+' CT'));
+      if (event.event_location) info.append(el('p','',event.event_location));
+      const details = el('button','blc-featured-link','View Event Details →');
+      details.type='button'; details.addEventListener('click',() => {markInteraction();openEventDetails(event);});
+      copy.append(info,details);slide.append(open,copy);return slide;
+    }
+    function refresh() {
+      if (!section) return;
+      const first = formatYMD(currentMonth.year,currentMonth.month+1,1);
+      const last = isoDay(new Date(Date.UTC(currentMonth.year,currentMonth.month+1,0)));
+      const unique = new Map();
+      events.filter(e => isUpcomingChurchEvent(e) && e.event_date <= last && (e.end_date || e.event_date) >= first)
+        .sort((a,b) => a.event_date.localeCompare(b.event_date) || String(a.start_time||'').localeCompare(String(b.start_time||'')) || eventKey(a).localeCompare(eventKey(b)))
+        .forEach(e => unique.set(eventKey(e),e));
+      const next = [...unique.values()];
+      const nextSignature = JSON.stringify(next);
+      const month = monthKey();
+      const changedMonth = month !== lastMonth;
+      const changedDate = selected !== lastSelected;
+      const previousKey = slides[active] && eventKey(slides[active]);
+      const rebuilt = nextSignature !== signature || changedMonth;
+      slides = next;
+      section.hidden = !slides.length;
+      controls.hidden = slides.length < 2;
+      mount.classList.toggle('has-featured-events',!!slides.length);
+      if (rebuilt) {
+        clearTimeout(scrollTimer);
+        track.replaceChildren(...slides.map(buildSlide));
+        signature = nextSignature;
+        const previousIndex = changedMonth ? -1 : slides.findIndex(e => eventKey(e) === previousKey);
+        active = previousIndex >= 0 ? previousIndex : 0;
+        if (slides.length) go(active);
+      }
+      if (requestedEventId) {
+        const i = slides.findIndex(e => eventKey(e) === String(requestedEventId));
+        if (i >= 0) go(i);
+        else if (changedDate || changedMonth) matchDate(selected,true);
+      } else if (changedDate || changedMonth || (rebuilt && !previousKey)) matchDate(selected,true);
+      lastSelected = selected; lastMonth = month;
+      highlight();
+    }
+    shell = function() {
+      originalShell();
+      section = el('section','blc-featured-events');section.hidden=true;section.setAttribute('aria-label','Featured church events');
+      const heading = el('div','blc-featured-header'), intro = el('div');
+      intro.append(el('p','blc-featured-kicker','Life at Bright Light'),el('h3','','Featured Church Events'));
+      controls = el('div','blc-featured-controls');controls.hidden=true;
+      const previous=el('button','','‹'), next=el('button','','›');
+      previous.type=next.type='button';previous.setAttribute('aria-label','Previous event');next.setAttribute('aria-label','Next event');
+      previous.addEventListener('click',()=>{markInteraction();go(active-1,true);});
+      next.addEventListener('click',()=>{markInteraction();go(active+1,true);});
+      count=el('span','blc-featured-count');
+      pause=el('button');pause.type='button';pause.addEventListener('click',()=>{paused=!paused;markInteraction();syncPause();});syncPause();
+      controls.append(previous,count,next,pause);heading.append(intro,controls);
+      track=el('div','blc-featured-track');track.tabIndex=0;track.setAttribute('aria-label','Swipe or use the arrow keys to browse featured events');
+      track.addEventListener('keydown',e=>{if(e.target===track && (e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();markInteraction();go(active+(e.key==='ArrowRight'?1:-1),true);}});
+      track.addEventListener('pointerdown',markInteraction,{passive:true});
+      track.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(track.clientWidth && slides.length){active=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/track.clientWidth)));highlight();}},120);},{passive:true});
+      section.append(heading,track);
+      mount.insertBefore(section,document.getElementById('blc-calendar-status'));
+      legendKey=el('span','blc-featured-key');legendKey.append(el('i'),document.createTextNode('Featured event dates'));legendKey.hidden=true;
+      mount.querySelector('.blc-calendar-legend')?.append(legendKey);
+      // Preserve the current slide across viewport changes.
+      window.addEventListener('resize',()=>{if(slides.length)go(active);});
+      reduceMotion.addEventListener?.('change',e=>{if(e.matches){paused=true;syncPause();}});
+      setInterval(()=>{
+        if(paused || document.hidden || slides.length<2 || Date.now()-lastInteraction<8000 || section.matches(':hover,:focus-within') || document.querySelector('#blc-event-dialog[open]')) return;
+        const rect=section.getBoundingClientRect();
+        if(rect.bottom<=0 || rect.top>=window.innerHeight)return;
+        go(active+1,true);
+      },8000);
+    };
+    renderDays = function() {
+      originalRenderDays();
+      const first=new Date(Date.UTC(currentMonth.year,currentMonth.month,1));
+      first.setUTCDate(first.getUTCDate()-first.getUTCDay());
+      mount.querySelectorAll('.blc-calendar-day').forEach((button,i)=>{
+        const day=plusDays(isoDay(first),i);button.dataset.featureDate=day;
+        button.addEventListener('click',()=>{if(day.slice(0,7)===formatYMD(currentMonth.year,currentMonth.month+1,1).slice(0,7))matchDate(day,true);});
+      });
+      highlight();
+    };
+    renderDetails = function() {originalRenderDetails();refresh();};
+  })();
+  /* END BLC FEATURED EVENTS */
+
   shell();
   void load();
 

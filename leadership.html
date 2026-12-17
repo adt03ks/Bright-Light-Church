@@ -99,6 +99,31 @@
     .blc-leadership .ld-dialog-body .ld-quote p{font-size:clamp(18px,2.3vw,23px)}
     .blc-leadership .ld-dialog-bottom{border:0;border-top:1px solid #dfd7c9;background:none;padding:14px;color:var(--ld-bronze);font:700 14px 'DM Sans',Arial,sans-serif;cursor:pointer}
     @media(max-width:500px){.blc-leadership .ld-dialog-head{padding:26px 62px 26px 24px}.blc-leadership .ld-dialog-close{right:12px;top:12px}}
+
+    /* Pastoral portrait: editorial text wrap, with no fixed biography column. */
+    @media (min-width:851px) {
+      .blc-leadership [data-blc-slot="pastoral-intro"] .ld-feature {
+        display:flow-root;
+      }
+      .blc-leadership [data-blc-slot="pastoral-intro"] .ld-feature > .ld-couple {
+        float:left;
+        width:40%;
+        margin:0 clamp(26px,4vw,54px) 22px 0;
+      }
+      .blc-leadership [data-blc-slot="pastoral-intro"] .ld-feature-copy {
+        display:block;
+      }
+      .blc-leadership [data-blc-slot="pastoral-intro"] .ld-feature-copy > * + * {
+        margin-top:23px;
+      }
+      .blc-leadership [data-blc-slot="pastoral-intro"] .ld-feature-copy .ld-bio-block {
+        border-top:0;
+        padding-top:0;
+      }
+      .blc-leadership [data-blc-slot="pastoral-intro"] .ld-feature-copy .ld-personal-quote {
+        clear:both;
+      }
+    }
   </style>
 </head>
 <body>
@@ -225,14 +250,6 @@ Board Member</p><button class="ld-read-profile" type="button" aria-haspopup="dia
           <div class="ld-profile-source">
             <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="leslie-speights-biography" data-blc-editor-label="Leslie Speights — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
             <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="leslie-speights-quote" data-blc-editor-label="Leslie Speights — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
-          </div>
-        </article>
-        <article class="ld-card" data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-identity" data-blc-editor-label="Carolyn Vaughn Spikes — Name and roles">
-          <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-photo" data-blc-editor-label="Carolyn Vaughn Spikes — Photograph" data-blc-image data-image="assets/images/leader-carolyn-vaughn-spikes.png" role="img" aria-label="Carolyn Vaughn Spikes portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Carolyn Vaughn Spikes</span><small>Portrait forthcoming</small></div></div>
-          <div class="ld-card-copy"><h3 data-blc-title>Carolyn Vaughn Spikes</h3><p data-blc-caption>Ministry Leader</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
-          <div class="ld-profile-source">
-            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-biography" data-blc-editor-label="Carolyn Vaughn Spikes — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
-            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-quote" data-blc-editor-label="Carolyn Vaughn Spikes — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
           </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="marie-hardy-identity" data-blc-editor-label="Marie Hardy — Name and roles">

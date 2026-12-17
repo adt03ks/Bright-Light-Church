@@ -69,6 +69,36 @@
     .blc-leadership a:focus-visible{outline:3px solid #ad8951;outline-offset:4px}
     @media(max-width:850px){.blc-leadership .ld-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.blc-leadership .ld-feature{grid-template-columns:minmax(0,1fr)}.blc-leadership .ld-feature>.ld-photo{max-width:520px;width:100%;margin:auto}.blc-leadership .ld-governance{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:500px){.blc-leadership .ld-grid{grid-template-columns:minmax(0,1fr)}.blc-leadership .ld-card-copy{padding:20px}.blc-leadership .ld-actions{flex-direction:column}.blc-leadership .ld-feature-copy h2 em{font-size:.8em}}
+
+    /* Optional profile content: publicly hidden unless meaningful content exists.
+       The existing visual CMS iframe exposes the otherwise hidden editing regions. */
+    .blc-leadership [hidden]{display:none!important}
+    .blc-leadership .ld-profile-source{display:none}
+    .blc-leadership.ld-cms-preview .ld-profile-source{display:grid;gap:10px;margin:0 18px 20px}
+    .blc-leadership .ld-editor-slot{border:1px dashed #ad8951;padding:12px;background:#faf7f0;min-width:0}
+    .blc-leadership .ld-editor-slot>strong{display:block;color:var(--ld-bronze);font-size:12px;letter-spacing:.06em;margin-bottom:6px}
+    .blc-leadership .ld-editor-slot [data-blc-caption]{white-space:pre-wrap;min-height:32px;font-weight:400;color:var(--ld-muted);font-size:14px;overflow-wrap:anywhere}
+    .blc-leadership.ld-cms-preview .ld-editor-slot [data-blc-caption]:empty::before{content:'Select this region to add content.';color:#795b2e;font-style:italic}
+    .blc-leadership .ld-read-profile{width:100%;margin-top:9px;padding:10px 0 0;border:0;border-top:1px solid #e5d9c7;background:none;color:var(--ld-bronze);font:700 13px/1.5 'DM Sans',Arial,sans-serif;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .blc-leadership .ld-read-profile:hover{color:#132b3c}
+    .blc-leadership button:focus-visible{outline:3px solid #ad8951;outline-offset:3px}
+    .blc-leadership .ld-personal-quote{margin-top:20px}
+    .blc-leadership .ld-personal-quote p{white-space:pre-wrap}
+    .blc-leadership .ld-personal-quote .ld-editor-only{display:none}
+    .blc-leadership.ld-cms-preview .ld-personal-quote .ld-editor-only{display:block;font-size:12px;color:var(--ld-bronze);margin-bottom:8px}
+    .blc-leadership.ld-cms-preview .ld-personal-quote [data-blc-caption]:empty::before{content:'Select to add a personal quote or scripture.';color:#795b2e;font-style:italic;font-size:14px}
+    .blc-leadership .ld-profile-dialog{width:min(760px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #ad8951;background:#fff;color:var(--ld-ink);box-shadow:0 24px 85px #07121c55;overflow:auto;overscroll-behavior:contain}
+    .blc-leadership .ld-profile-dialog::backdrop{background:rgba(7,18,28,.78)}
+    .blc-leadership .ld-dialog-head{padding:clamp(25px,5vw,48px);background:linear-gradient(120deg,#0c1b2a,#173846);color:white;position:relative;padding-right:78px}
+    .blc-leadership .ld-dialog-head .ld-kicker{color:var(--ld-gold);margin-bottom:12px}
+    .blc-leadership .ld-dialog-head h2{font-size:clamp(30px,5vw,46px);overflow-wrap:anywhere}
+    .blc-leadership .ld-dialog-head p{color:#e5d5bb;font-weight:600;margin-top:14px;white-space:pre-line;font-size:15px}
+    .blc-leadership .ld-dialog-close{position:absolute;right:18px;top:18px;display:grid;place-items:center;width:42px;height:42px;border:1px solid #d7b47b;background:transparent;color:white;cursor:pointer;font:400 25px/1 Arial,sans-serif}
+    .blc-leadership .ld-dialog-body{padding:clamp(24px,5vw,48px);display:grid;gap:24px}
+    .blc-leadership .ld-dialog-body p{white-space:pre-wrap;overflow-wrap:anywhere}
+    .blc-leadership .ld-dialog-body .ld-quote p{font-size:clamp(18px,2.3vw,23px)}
+    .blc-leadership .ld-dialog-bottom{border:0;border-top:1px solid #dfd7c9;background:none;padding:14px;color:var(--ld-bronze);font:700 14px 'DM Sans',Arial,sans-serif;cursor:pointer}
+    @media(max-width:500px){.blc-leadership .ld-dialog-head{padding:26px 62px 26px 24px}.blc-leadership .ld-dialog-close{right:12px;top:12px}}
   </style>
 </head>
 <body>
@@ -84,7 +114,7 @@
         <div class="media-placeholder ld-photo ld-couple" data-blc-page="leadership" data-blc-slot="section-02" data-blc-editor-label="Pastor &amp; First Lady — Existing photograph" data-blc-image data-image="assets/images/pastor-firstlady.png" role="img" aria-label="Pastor Archie and First Lady Angela Speights portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Pastor Archie and First Lady Angela Speights</span><small>Portrait forthcoming</small></div></div>
         <div class="ld-feature-copy">
           <div data-blc-page="leadership" data-blc-slot="pastoral-identity" data-blc-editor-label="Pastor &amp; First Lady — Names and motto"><h2 data-blc-title>Pastor Archie F. Speights <em>&amp; First Lady Angela Speights</em></h2><p class="ld-subtitle" data-blc-caption>United in Faith. Rooted in Love. Committed to Serving.</p></div>
-          <div class="ld-bio-block" data-blc-page="leadership" data-blc-slot="pastor-biography" data-blc-editor-label="Pastoral biography — Pastor Archie"><h3 data-blc-title>A Life of Faith and Service</h3><p data-blc-caption>Born and raised in Baytown, Texas, Pastor Archie F. Speights is the son of the late Pastor Lester Ray Speights and former First Lady Carol Yvonne Speights. Growing up with a father who exemplified faith, leadership, and servantship, Pastor Archie witnessed firsthand what it meant to live a life dedicated to God and His people. The foundation established throughout his upbringing continues to influence the man, husband, father, and spiritual leader he is today.
+          <div class="ld-bio-block" data-blc-page="leadership" data-ld-hideable data-blc-slot="pastor-biography" data-blc-editor-label="Pastoral biography — Pastor Archie"><h3 data-blc-title>A Life of Faith and Service</h3><p data-blc-caption>Born and raised in Baytown, Texas, Pastor Archie F. Speights is the son of the late Pastor Lester Ray Speights and former First Lady Carol Yvonne Speights. Growing up with a father who exemplified faith, leadership, and servantship, Pastor Archie witnessed firsthand what it meant to live a life dedicated to God and His people. The foundation established throughout his upbringing continues to influence the man, husband, father, and spiritual leader he is today.
 
 A graduate of Ross S. Sterling High School in Baytown, Pastor Archie went on to attend Prairie View A&amp;M University before joining the United States Army, where he proudly served his country. Today, he serves as an integral part of the Memorial Hermann Health System, where his professional responsibilities center around ensuring the safety and security of patients, employees, and visitors. His commitment to protecting and serving others extends far beyond the walls of the church.
 
@@ -93,17 +123,19 @@ Inspired by the example his father set before him, Pastor Archie embraces every 
 His desire is for people to understand that they do not have to have everything figured out before coming to Christ. Through his ministry, he seeks to create an environment where people feel welcomed, loved, encouraged, and empowered to develop a genuine, personal relationship with God.
 
 Beyond the pulpit, Pastor Archie enjoys cooking, automobiles, and physical fitness. Among his greatest joys, however, is the privilege of being a husband and father. He embraces the nurturing, protective, and guiding responsibilities of family life alongside his loving wife, Angela Speights, and their three children, daughter Somaiya and sons Jaylon and Jeremiah.</p></div>
+          <div class="ld-quote ld-personal-quote" data-ld-hideable data-blc-page="leadership" data-blc-slot="pastor-personal-quote" data-blc-editor-label="Pastor Archie — Personal quote or scripture"><span class="ld-editor-only">Optional personal quote or scripture</span><p data-blc-caption></p></div>
         </div>
       </div>
       <div class="ld-bio-grid">
-        <div class="ld-bio-block" data-blc-page="leadership" data-blc-slot="first-lady-biography" data-blc-editor-label="Pastoral biography — First Lady Angela"><h3 data-blc-title>A Partnership in Faith and Service</h3><p data-blc-caption>First Lady Angela Speights shares her husband's heart for serving others and finds genuine joy in using her God-given gifts to contribute to the growth of Bright Light Church. She believes that serving God is not simply a responsibility associated with a title, but a daily opportunity to demonstrate His love through action.
+        <div><div class="ld-bio-block" data-blc-page="leadership" data-ld-hideable data-blc-slot="first-lady-biography" data-blc-editor-label="Pastoral biography — First Lady Angela"><h3 data-blc-title>A Partnership in Faith and Service</h3><p data-blc-caption>First Lady Angela Speights shares her husband's heart for serving others and finds genuine joy in using her God-given gifts to contribute to the growth of Bright Light Church. She believes that serving God is not simply a responsibility associated with a title, but a daily opportunity to demonstrate His love through action.
 
 Standing alongside Pastor Archie as a true partner in life and ministry, First Lady Angela embraces opportunities to serve wherever there is a need. Their shared love for cooking and fellowship is especially evident on fourth Sundays, when Pastor Archie and First Lady Angela work together to prepare breakfast for the congregation. For them, these moments are about more than sharing a meal; they are opportunities to nurture relationships, strengthen the church family, and demonstrate that leadership is also about serving with humility.
 
 First Lady Angela is an active member of Bright Light Church's Spirit of Praise worship group, where she finds joy in lifting her voice and making a joyful noise unto the Lord. She also leads the charge in advancing the church's technology, digital presence, and media ministry. With a passion for creativity and innovation, she works to ensure that Bright Light Church continues to evolve with the demands of an ever-changing world while remaining firmly grounded in the timeless truth of God's Word.
 
 Her desire is to help extend the reach of the Gospel beyond the physical walls of the church, creating meaningful opportunities for people of all generations to connect, engage, and grow spiritually.</p></div>
-        <div class="ld-bio-block" data-blc-page="leadership" data-blc-slot="pastoral-shared-heart" data-blc-editor-label="Pastoral biography — Shared ministry"><h3 data-blc-title>A Shared Heart for God’s People</h3><p data-blc-caption>Together, Pastor Archie and First Lady Angela believe that ministry is not confined to Sunday mornings, a pulpit, or a position of leadership. It is reflected in how we love, how we serve, how we encourage one another, and how we represent Christ in our everyday lives.
+          <div class="ld-quote ld-personal-quote" data-ld-hideable data-blc-page="leadership" data-blc-slot="first-lady-personal-quote" data-blc-editor-label="First Lady Angela — Personal quote or scripture"><span class="ld-editor-only">Optional personal quote or scripture</span><p data-blc-caption></p></div></div>
+        <div class="ld-bio-block" data-blc-page="leadership" data-ld-hideable data-blc-slot="pastoral-shared-heart" data-blc-editor-label="Pastoral biography — Shared ministry"><h3 data-blc-title>A Shared Heart for God’s People</h3><p data-blc-caption>Together, Pastor Archie and First Lady Angela believe that ministry is not confined to Sunday mornings, a pulpit, or a position of leadership. It is reflected in how we love, how we serve, how we encourage one another, and how we represent Christ in our everyday lives.
 
 While honoring the rich history and spiritual foundation of Bright Light Church, they remain committed to building upon the legacy of those who came before them, nurturing the next generation, and creating a welcoming church home where individuals and families can experience the transforming power of God's love.
 
@@ -111,7 +143,7 @@ They do not strive to be examples of perfection, but rather living testimonies o
 
 Their prayer is that through their leadership, their service, and their willingness to be used by God, more lives will be touched, more families will be strengthened, and more souls will come to know Jesus Christ.</p></div>
       </div>
-      <div class="ld-quote ld-pastoral-quote" data-blc-page="leadership" data-blc-slot="pastoral-scripture" data-blc-editor-label="Pastoral family — Scripture"><p data-blc-caption>“As for me and my house, we will serve the Lord.”</p><h3 data-blc-title>Joshua 24:15</h3></div>
+      <div class="ld-quote ld-pastoral-quote" data-blc-page="leadership" data-ld-hideable data-blc-slot="pastoral-scripture" data-blc-editor-label="Pastoral family — Scripture"><p data-blc-caption>“As for me and my house, we will serve the Lord.”</p><h3 data-blc-title>Joshua 24:15</h3></div>
     </div>
   </section>
   <section class="ld-section" data-blc-page="leadership" data-blc-slot="executive-intro" data-blc-editor-label="Executive Leadership — Section introduction">
@@ -122,12 +154,12 @@ Their prayer is that through their leadership, their service, and their willingn
         <div class="ld-feature-copy">
           <div data-blc-page="leadership" data-blc-slot="john-stevens-identity" data-blc-editor-label="John A. Stevens — Name and roles"><h2 data-blc-title>John A. Stevens</h2><p class="ld-subtitle" data-blc-caption>Executive Minister · Lead Deacon
 Chairman of the Board</p></div>
-          <div class="ld-bio-block" data-blc-page="leadership" data-blc-slot="john-stevens-biography" data-blc-editor-label="John A. Stevens — Biography"><h3 data-blc-title>Anointed. Gifted. Set Free.</h3><p data-blc-caption>John A. Stevens serves as Executive Minister, Lead Deacon and Chairman of the Board at Bright Light Church. Working alongside Pastor Archie F. Speights, he assists in overseeing church finances, Sunday School classes, and the stewardship and maintenance of church facilities.
+          <div class="ld-bio-block" data-blc-page="leadership" data-ld-hideable data-blc-slot="john-stevens-biography" data-blc-editor-label="John A. Stevens — Biography"><h3 data-blc-title>Anointed. Gifted. Set Free.</h3><p data-blc-caption>John A. Stevens serves as Executive Minister, Lead Deacon and Chairman of the Board at Bright Light Church. Working alongside Pastor Archie F. Speights, he assists in overseeing church finances, Sunday School classes, and the stewardship and maintenance of church facilities.
 
 With a heart for ministry and a powerful personal testimony, John is passionate about encouraging others to experience the freedom that comes through surrendering their lives to Jesus Christ. Filled with the joy of the Holy Spirit, he shares a deep understanding of God's love and the assurance that He never leaves or forsakes us.
 
 John and his wife, Paulette, serve faithfully and joyfully at Bright Light Church. Together, they have two children and three grandchildren. Through his leadership, testimony and service, John continues to encourage others to embrace the fullness of life available through Christ.</p></div>
-          <div class="ld-quote" data-blc-page="leadership" data-blc-slot="john-stevens-quote" data-blc-editor-label="John A. Stevens — Signature quote"><p data-blc-caption>“God can offer you better things, better opportunities, and a better life than what you have right now.”</p><h3 data-blc-title>John A. Stevens</h3></div>
+          <div class="ld-quote" data-blc-page="leadership" data-ld-hideable data-blc-slot="john-stevens-quote" data-blc-editor-label="John A. Stevens — Signature quote"><p data-blc-caption>“God can offer you better things, better opportunities, and a better life than what you have right now.”</p><h3 data-blc-title>John A. Stevens</h3></div>
         </div>
       </div>
     </div>
@@ -138,42 +170,78 @@ John and his wife, Paulette, serve faithfully and joyfully at Bright Light Churc
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="talicsha-clark-identity" data-blc-editor-label="Talicsha Clark — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="card-02-02" data-blc-editor-label="Talicsha Clark — Photograph" data-blc-image data-image="assets/images/leader-telicscha-clark.png" role="img" aria-label="Talicsha Clark portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Talicsha Clark</span><small>Portrait forthcoming</small></div></div>
           <div class="ld-card-copy"><h3 data-blc-title>Talicsha Clark</h3><p data-blc-caption>Church Secretary
-Board Member</p></div>
+Board Member</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="talicsha-clark-biography" data-blc-editor-label="Talicsha Clark — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="talicsha-clark-quote" data-blc-editor-label="Talicsha Clark — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="christina-jefferson-identity" data-blc-editor-label="Christina Jefferson — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="christina-jefferson-photo" data-blc-editor-label="Christina Jefferson — Photograph" data-blc-image data-image="assets/images/leader-christina-jefferson.png" role="img" aria-label="Christina Jefferson portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Christina Jefferson</span><small>Portrait forthcoming</small></div></div>
           <div class="ld-card-copy"><h3 data-blc-title>Christina Jefferson</h3><p data-blc-caption>Outreach Ministry Leader
-Board Member</p></div>
+Board Member</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="christina-jefferson-biography" data-blc-editor-label="Christina Jefferson — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="christina-jefferson-quote" data-blc-editor-label="Christina Jefferson — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="lily-marie-fontenot-identity" data-blc-editor-label="Lily Marie Fontenot — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="lily-marie-fontenot-photo" data-blc-editor-label="Lily Marie Fontenot — Photograph" data-blc-image data-image="assets/images/leader-lily-marie-fontenot.png" role="img" aria-label="Lily Marie Fontenot portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Lily Marie Fontenot</span><small>Portrait forthcoming</small></div></div>
           <div class="ld-card-copy"><h3 data-blc-title>Lily Marie Fontenot</h3><p data-blc-caption>Usher Board Leader
-Board Member</p></div>
+Board Member</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="lily-marie-fontenot-biography" data-blc-editor-label="Lily Marie Fontenot — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="lily-marie-fontenot-quote" data-blc-editor-label="Lily Marie Fontenot — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="clifford-hardy-identity" data-blc-editor-label="Clifford Hardy — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="clifford-hardy-photo" data-blc-editor-label="Clifford Hardy — Photograph" data-blc-image data-image="assets/images/leader-clifford-hardy.png" role="img" aria-label="Clifford Hardy portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Clifford Hardy</span><small>Portrait forthcoming</small></div></div>
-          <div class="ld-card-copy"><h3 data-blc-title>Clifford Hardy</h3><p data-blc-caption>Board Member</p></div>
+          <div class="ld-card-copy"><h3 data-blc-title>Clifford Hardy</h3><p data-blc-caption>Board Member</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="clifford-hardy-biography" data-blc-editor-label="Clifford Hardy — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="clifford-hardy-quote" data-blc-editor-label="Clifford Hardy — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="jr-thomas-identity" data-blc-editor-label="Deacon J.R. Thomas — Name and roles">
           <div class="media-placeholder ld-photo" data-blc-page="leadership" data-blc-slot="jr-thomas-photo" data-blc-editor-label="Deacon J.R. Thomas — Photograph" data-blc-image data-image="assets/images/leader-jr-thomas.png" role="img" aria-label="Deacon J.R. Thomas portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Deacon J.R. Thomas</span><small>Portrait forthcoming</small></div></div>
           <div class="ld-card-copy"><h3 data-blc-title>Deacon J.R. Thomas</h3><p data-blc-caption>Small Groups Leader
-Board Member</p></div>
+Board Member</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="jr-thomas-biography" data-blc-editor-label="Deacon J.R. Thomas — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="jr-thomas-quote" data-blc-editor-label="Deacon J.R. Thomas — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="carol-yvonne-speights-identity" data-blc-editor-label="Carol Yvonne Speights — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="carol-yvonne-speights-photo" data-blc-editor-label="Carol Yvonne Speights — Photograph" data-blc-image data-image="assets/images/leader-carol-yvonne-speights.png" role="img" aria-label="Carol Yvonne Speights portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Carol Yvonne Speights</span><small>Portrait forthcoming</small></div></div>
-          <div class="ld-card-copy"><h3 data-blc-title>Carol Yvonne Speights</h3><p data-blc-caption>Minister of Music</p></div>
+          <div class="ld-card-copy"><h3 data-blc-title>Carol Yvonne Speights</h3><p data-blc-caption>Minister of Music</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="carol-yvonne-speights-biography" data-blc-editor-label="Carol Yvonne Speights — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="carol-yvonne-speights-quote" data-blc-editor-label="Carol Yvonne Speights — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="leslie-speights-identity" data-blc-editor-label="Leslie Speights — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="leslie-speights-photo" data-blc-editor-label="Leslie Speights — Photograph" data-blc-image data-image="assets/images/leader-leslie-speights.png" role="img" aria-label="Leslie Speights portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Leslie Speights</span><small>Portrait forthcoming</small></div></div>
-          <div class="ld-card-copy"><h3 data-blc-title>Leslie Speights</h3><p data-blc-caption>Choir Director</p></div>
+          <div class="ld-card-copy"><h3 data-blc-title>Leslie Speights</h3><p data-blc-caption>Choir Director</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="leslie-speights-biography" data-blc-editor-label="Leslie Speights — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="leslie-speights-quote" data-blc-editor-label="Leslie Speights — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-identity" data-blc-editor-label="Carolyn Vaughn Spikes — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-photo" data-blc-editor-label="Carolyn Vaughn Spikes — Photograph" data-blc-image data-image="assets/images/leader-carolyn-vaughn-spikes.png" role="img" aria-label="Carolyn Vaughn Spikes portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Carolyn Vaughn Spikes</span><small>Portrait forthcoming</small></div></div>
-          <div class="ld-card-copy"><h3 data-blc-title>Carolyn Vaughn Spikes</h3><p data-blc-caption>Ministry Leader</p></div>
+          <div class="ld-card-copy"><h3 data-blc-title>Carolyn Vaughn Spikes</h3><p data-blc-caption>Ministry Leader</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-biography" data-blc-editor-label="Carolyn Vaughn Spikes — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="carolyn-vaughn-spikes-quote" data-blc-editor-label="Carolyn Vaughn Spikes — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
         <article class="ld-card" data-blc-page="leadership" data-blc-slot="marie-hardy-identity" data-blc-editor-label="Marie Hardy — Name and roles">
           <div class="media-placeholder ld-photo " data-blc-page="leadership" data-blc-slot="marie-hardy-photo" data-blc-editor-label="Marie Hardy — Photograph" data-blc-image data-image="assets/images/leader-marie-hardy.png" role="img" aria-label="Marie Hardy portrait"><div class="placeholder-label"><span class="placeholder-icon" aria-hidden="true">✦</span><span>Marie Hardy</span><small>Portrait forthcoming</small></div></div>
-          <div class="ld-card-copy"><h3 data-blc-title>Marie Hardy</h3><p data-blc-caption>Women’s Ministry Teacher</p></div>
+          <div class="ld-card-copy"><h3 data-blc-title>Marie Hardy</h3><p data-blc-caption>Women’s Ministry Teacher</p><button class="ld-read-profile" type="button" aria-haspopup="dialog" hidden><span>Read Biography</span><span aria-hidden="true">↗</span></button></div>
+          <div class="ld-profile-source">
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="marie-hardy-biography" data-blc-editor-label="Marie Hardy — Biography"><strong>Full biography</strong><p data-blc-caption></p></div>
+            <div class="ld-editor-slot" data-blc-page="leadership" data-blc-slot="marie-hardy-quote" data-blc-editor-label="Marie Hardy — Personal quote or scripture"><strong>Personal quote or scripture</strong><p data-blc-caption></p></div>
+          </div>
         </article>
       </div>
     </div>
@@ -184,6 +252,10 @@ Board Member</p></div>
   <section class="ld-section ld-cta" data-blc-page="leadership" data-blc-slot="leadership-service-invitation" data-blc-editor-label="Leadership — Invitation to serve">
     <div class="ld-wrap"><span class="ld-kicker">SERVE WITH US</span><h2 data-blc-title>There is a place <em>for your gifts.</em></h2><p data-blc-caption>Ministry is an opportunity to share the love of Christ through action. Explore the ways you can connect, grow and serve alongside the Bright Light Church family.</p><div class="ld-actions"><a class="ld-button" href="ministries.html">Explore Our Ministries ↗</a><a class="ld-button secondary" href="contact.html">Connect With Us ↗</a></div></div>
   </section>
+  <dialog class="ld-profile-dialog" id="ld-profile-dialog" aria-labelledby="ld-dialog-name">
+    <div class="ld-dialog-head"><span class="ld-kicker">BRIGHT LIGHT CHURCH · LEADERSHIP PROFILE</span><h2 id="ld-dialog-name"></h2><p id="ld-dialog-roles" hidden></p><button class="ld-dialog-close" type="button" aria-label="Close profile" autofocus>×</button></div>
+    <div class="ld-dialog-body"><div id="ld-dialog-biography" hidden><span class="ld-kicker">Biography</span><p></p></div><div class="ld-quote" id="ld-dialog-quote" hidden><span class="ld-kicker">Personal quote or scripture</span><p></p></div><button class="ld-dialog-bottom" type="button">Close Profile</button></div>
+  </dialog>
 </main>
 <footer class="site-footer"><div class="container footer-grid"><div><a class="footer-brand" href="index.html">✦ &nbsp; BRIGHT LIGHT CHURCH</a><p>Rooted in the Word. Shining His Light.<br>Leaving a Legacy of Faith.</p><p class="foot-small">Under the leadership of Pastor Archie F. Speights</p></div><div><h3>Worship With Us</h3><p>513 FM 2041<br>Anahuac, TX 77514</p><p>Sunday School · 9:15 AM<br>Devotion &amp; Prayer · 10:00 AM<br>Worship Service · 10:30 AM</p><a href="visit.html">Plan your visit ↗</a></div><div><h3>Explore</h3><a href="about.html">Our Story</a><a href="ministries.html">Ministries</a><a href="watch.html">Bright Light TV</a><a href="events.html">Upcoming Events</a><a href="services.html">Church Services</a><a href="contact.html">Contact &amp; Prayer</a></div>
 <div class="footer-social-section"><h3>Stay Connected</h3><p>Faith doesn't end on Sunday.</p><div class="blc-social-links">
@@ -198,5 +270,84 @@ Board Member</p></div>
 <script src="membership/config.js"></script>
 <script src="membership/blc-auto-markers.js" defer></script>
 <script src="membership/blc-public-content.js" defer></script>
+<script>
+/* Leadership-only profile behavior. Uses the existing CMS loader and its safe text fields. */
+(function () {
+  'use strict';
+  const root = document.querySelector('.blc-leadership');
+  if (!root) return;
+  const editor = new URLSearchParams(location.search).get('blc_visual_editor') === '1' && window.parent !== window;
+  if (editor) root.classList.add('ld-cms-preview');
+  const cards = Array.from(root.querySelectorAll('.ld-card'));
+  const hideables = Array.from(root.querySelectorAll('[data-ld-hideable]'));
+  const dialog = document.getElementById('ld-profile-dialog');
+  let active = null;
+  let opener = null;
+  function ownCaption(slot) {
+    return [...slot.querySelectorAll('[data-blc-caption]')].find(el => el.closest('[data-blc-slot]') === slot);
+  }
+  function clean(value) {
+    const v = (value || '').trim();
+    return v === '[[HIDE]]' ? '' : v;
+  }
+  function content(card) {
+    return {
+      name: card.querySelector('.ld-card-copy [data-blc-title]').textContent.trim(),
+      roles: card.querySelector('.ld-card-copy [data-blc-caption]').textContent.trim(),
+      bio: clean(card.querySelector('[data-blc-slot$="-biography"] [data-blc-caption]').textContent),
+      quote: clean(card.querySelector('[data-blc-slot$="-quote"] [data-blc-caption]').textContent)
+    };
+  }
+  function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+  function fillDialog(record) {
+    setText(document.getElementById('ld-dialog-name'), record.name);
+    const roles = document.getElementById('ld-dialog-roles');
+    setText(roles, record.roles); roles.hidden = !record.roles;
+    for (const [id, value] of [['ld-dialog-biography',record.bio],['ld-dialog-quote',record.quote]]) {
+      const section = document.getElementById(id);
+      setText(section.querySelector('p'), value); section.hidden = !value;
+    }
+  }
+  function refresh() {
+    for (const card of cards) {
+      const record = content(card), button = card.querySelector('.ld-read-profile');
+      button.hidden = editor || !(record.bio || record.quote);
+      const label = record.bio ? 'Read Biography' : 'Read Quote or Scripture';
+      setText(button.firstElementChild,label);
+      button.setAttribute('aria-label', label + ' — ' + record.name);
+    }
+    for (const slot of hideables) {
+      const caption = ownCaption(slot);
+      if (caption) slot.hidden = !editor && !clean(caption.textContent);
+    }
+    if (dialog.open && active) {
+      const record = content(active);
+      if (!record.bio && !record.quote) dialog.close(); else fillDialog(record);
+    }
+  }
+  for (const card of cards) {
+    const button = card.querySelector('.ld-read-profile');
+    button.addEventListener('click', function () {
+      const record = content(card);
+      if (editor || !(record.bio || record.quote) || dialog.open) return;
+      active = card; opener = button; fillDialog(record); dialog.showModal();
+      dialog.querySelector('.ld-dialog-close').focus();
+      dialog.scrollTop = 0;
+    });
+  }
+  dialog.querySelectorAll('.ld-dialog-close,.ld-dialog-bottom').forEach(btn => btn.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => { if (opener && !opener.hidden) opener.focus(); active = null; opener = null; });
+  // The public content loader resolves asynchronously; observe its caption updates.
+  // The editor uses the same DOM fields for its unsaved preview.
+  const observer = new MutationObserver(refresh);
+  root.querySelectorAll('[data-blc-title],[data-blc-caption]').forEach(node => observer.observe(node,{childList:true,characterData:true,subtree:true}));
+  refresh();
+})();
+</script>
 </body>
 </html>

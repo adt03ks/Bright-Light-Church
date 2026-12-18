@@ -1,96 +1,187 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Bright Light Church in Anahuac, Texas. A Bible-rooted community led by Pastor Archie F. Speights. Worship with us Sundays at 10:30 AM."><meta name="theme-color" content="#0c1b2a"><title>Ministry through <em>life’s moments.</em> | Bright Light Church</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head><body><header class="site-header"><div class="topline"><span>BRIGHT LIGHT CHURCH · ANAHUAC, TEXAS</span><span>SUNDAY SCHOOL 9:15 AM <i>·</i> WORSHIP 10:30 AM</span></div><div class="nav-wrap"><a href="index.html" class="brand" aria-label="Bright Light Church home"><span class="brand-mark">✦</span><span><strong>BRIGHT LIGHT</strong><small>CHURCH · A LIGHT TO THE WORLD</small></span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">☰</button><nav id="main-nav" aria-label="Main navigation"><a class="" href="index.html">Home</a><a class="" href="about.html">Our Story</a><a class="" href="leadership.html">Leadership</a><a class="" href="ministries.html">Ministries</a><a class="" href="watch.html">Watch</a><a class="" href="events.html">Events</a><a class="" href="visit.html">Plan a Visit</a><a class="" href="giving.html">Give</a><a class="nav-cta" href="contact.html">Connect With Us <span>↗</span></a></nav></div></header><main><section class="page-hero hero-services"><div class="container"><div class="eyebrow">CHURCH SERVICES</div><h1>Ministry through <em>life’s moments.</em></h1><p>Celebrating milestones, offering care and standing with families.</p></div></section><section class="section"><div class="container"><div class="section-top dark"><div><div class="eyebrow">PASTORAL CARE & MILESTONES</div><h2>We are here <em>to serve.</em></h2></div></div><div class="services-grid"><article><span>✦</span><h3>Weddings</h3><p>Marriage ceremonies grounded in Christian commitment and care.</p><a href="contact.html">Ask about weddings →</a></article><article><span>✦</span><h3>Baptisms</h3><p>Celebrate a public profession of faith in Jesus Christ.</p><a href="contact.html">Ask about baptisms →</a></article><article><span>✦</span><h3>Funeral Services</h3><p>Pastoral support and compassionate care in difficult seasons.</p><a href="contact.html">Ask about funeral services →</a></article><article><span>✦</span><h3>Baby Dedications</h3><p>Join with families in prayer and dedication of children to the Lord.</p><a href="contact.html">Ask about baby dedications →</a></article></div><p class="editor-note">[REVIEW: Confirm available services, eligibility, scheduling, fees (if any), and official request process.]</p></div></section></main><footer class="site-footer"><div class="container footer-grid"><div><a class="footer-brand" href="index.html">✦ &nbsp; BRIGHT LIGHT CHURCH</a><p>Rooted in the Word. Shining His Light.<br>Leaving a Legacy of Faith.</p><p class="foot-small">Under the leadership of Pastor Archie F. Speights</p></div><div><h3>Worship With Us</h3><p>513 FM 2041<br>Anahuac, TX 77514</p><p>Sunday School · 9:15 AM<br>Devotion & Prayer · 10:00 AM<br>Worship Service · 10:30 AM</p><a href="visit.html">Plan your visit ↗</a></div><div><h3>Explore</h3><a href="about.html">Our Story</a><a href="ministries.html">Ministries</a><a href="watch.html">Bright Light TV</a><a href="events.html">Upcoming Events</a><a href="services.html">Church Services</a><a href="contact.html">Contact & Prayer</a></div>
-<!-- BRIGHT LIGHT CHURCH SOCIAL MEDIA -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore worship, baptisms, weddings, dedications, pastoral care and other church service inquiries at Bright Light Church in Anahuac, Texas.">
+<meta name="theme-color" content="#0c1b2a">
+<title>Church Services | Bright Light Church</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+/* Services page only: uses existing shared fonts, header, footer and button styles. */
+.blc-services .svc-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#0c1b2a 10%,#193d52 100%);border-bottom:3px solid #d7b47b;padding:clamp(65px,9vw,140px) 0;}
+.blc-services .svc-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 85% 40%,#d7b47b25,transparent 45%);animation:svc-glow 7s ease-in-out 2 alternate both;pointer-events:none;}
+.blc-services .svc-hero .container{position:relative;}
+.blc-services .svc-hero h1{max-width:850px;}
+.blc-services .svc-hero p{margin-bottom:25px;}
+.blc-services .svc-hero .btn{width:max-content;max-width:100%;}
+.blc-services .svc-hero-media{position:absolute;inset:0 0 0 45%;z-index:-2;opacity:.55;background-position:center;background-size:cover;mask-image:linear-gradient(to right,transparent,#000 48%);pointer-events:none;}
+.blc-services .svc-hero::after{content:"";position:absolute;width:420px;height:420px;right:-120px;top:-140px;border:1px solid #d7b47b40;border-radius:50%;box-shadow:0 0 0 42px #d7b47b12,0 0 0 84px #d7b47b09;z-index:-1;pointer-events:none;}
+.blc-services .svc-intro{text-align:center;max-width:770px;margin:0 auto 45px;}
+.blc-services .svc-intro p{color:#526675;margin:0 auto;}
+.blc-services .svc-intro h2 em,.blc-services .svc-request h2 em{color:#96703a;}
+.blc-services .svc-offerings{background:linear-gradient(180deg,#f7f4ee,#fff);}
+.blc-services .svc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+.blc-services .svc-card{background:#fff;border:1px solid #e6dfd2;border-bottom:3px solid #d7b47b;box-shadow:0 12px 30px #0c1b2a0b;display:flex;flex-direction:column;min-width:0;overflow:hidden;transition:box-shadow .25s,transform .25s;}
+.blc-services .svc-card:hover{box-shadow:0 19px 38px #0c1b2a19;transform:translateY(-4px);}
+.blc-services .svc-photo{width:100%;aspect-ratio:1.65;position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 10%,#39566b,#122a3b 55%,#0c1b2a);background-size:cover;background-position:center;}
+.blc-services .svc-photo .placeholder-label{color:#e6c995;position:absolute;inset:0;display:grid;place-content:center;}
+.blc-services .svc-photo .placeholder-label svg{width:84px;height:84px;opacity:.85;}
+.blc-services .svc-photo.image-loaded .placeholder-label{display:none;}
+.blc-services .svc-card-copy{padding:26px;display:flex;flex-direction:column;flex:1;}
+.blc-services .svc-card h3{font:600 24px/1.3 var(--serif);color:#0c1b2a;margin:0 0 10px;}
+.blc-services .svc-card p{font-size:14px;color:#526675;line-height:1.8;margin:0 0 22px;}
+.blc-services .svc-card a{color:#795723;font-size:13px;font-weight:800;margin-top:auto;align-self:flex-start;padding:6px 0;}
+.blc-services .svc-card a:hover{text-decoration:underline;}
+.blc-services .svc-quote{background:#0c1b2a;color:#fff;padding:48px 0;border-top:1px solid #d7b47b;border-bottom:1px solid #d7b47b;text-align:center;}
+.blc-services .svc-quote blockquote{font:italic 500 clamp(23px,3vw,36px)/1.5 var(--serif);margin:0 0 10px;}
+.blc-services .svc-quote p{color:#e0bf89;letter-spacing:1px;font-size:12px;margin:0;}
+.blc-services .svc-request{background:linear-gradient(135deg,#fff,#f7f4ee);scroll-margin-top:24px;}
+.blc-services .svc-request-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(25px,6vw,80px);align-items:start;}
+.blc-services .svc-request .contact-panel{background:#fff;border:1px solid #e5d8c3;border-top:4px solid #d7b47b;box-shadow:0 15px 45px #0c1b2a0d;}
+.blc-services .svc-request .contact-panel input,.blc-services .svc-request .contact-panel select,.blc-services .svc-request .contact-panel textarea{font-size:16px;}
+.blc-services .svc-request textarea{resize:vertical;}
+.blc-services .svc-request .svc-privacy{font-size:12px;color:#526675;margin-top:18px;}
+.blc-services .svc-request .svc-contact{color:#775723;font-weight:700;overflow-wrap:anywhere;}
+.blc-services .svc-request .svc-form-note{font-size:13px;color:#526675;}
+.blc-services :focus-visible{outline:3px solid #235e80;outline-offset:3px;}
+.blc-services .svc-hero :focus-visible{outline-color:#f1d6a5;}
+.blc-services .svc-reveal.is-visible{animation:svc-rise .65s cubic-bezier(.2,.65,.3,1) both;}
+@keyframes svc-rise{from{opacity:.45;transform:translateY(19px)}to{opacity:1;transform:translateY(0)}}
+@keyframes svc-glow{from{opacity:.45;transform:translateX(0)}to{opacity:1;transform:translateX(-2%)}}
+@media(max-width:1100px){body.services-page .nav-wrap nav{gap:9px;}body.services-page .nav-wrap nav>a{font-size:10px;}}
+@media(max-width:900px) and (min-width:851px){body.services-page .nav-wrap{gap:8px;padding:0 12px;}body.services-page .nav-wrap a.brand{flex-basis:190px;width:190px;}body.services-page .nav-wrap nav{gap:6px;}}
+@media(max-width:850px){.blc-services .svc-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.blc-services .svc-request-layout{grid-template-columns:1fr;}body.services-page .nav-wrap nav>a{font-size:14px;}}
+@media(max-width:590px){.blc-services .svc-grid{grid-template-columns:1fr;}.blc-services .svc-hero-media{inset:0;opacity:.3;mask-image:none;}.blc-services .svc-card-copy{padding:22px;}.blc-services .svc-hero .btn{width:auto;}.blc-services .svc-quote{padding:35px 0;}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.blc-services *, .blc-services *::before,.blc-services *::after{animation:none!important;transition:none!important;}.blc-services .svc-card:hover{transform:none;}}
 
-<div class="footer-social-section">
-
-  <h3>Stay Connected</h3>
-
-  <p>Faith doesn't end on Sunday.</p>
-
-  <div class="blc-social-links">
-
-    <!-- TikTok -->
-    <a href="https://www.tiktok.com/@bl.church"
-       target="_blank"
-       rel="noopener noreferrer"
-       aria-label="Follow Bright Light Church on TikTok"
-       title="TikTok">
-
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor"
-          d="M16.6 5.82a4.3 4.3 0 0 1-1.05-2.67h-3.14v12.5a2.65 2.65 0 1 1-2.27-2.62V9.82a5.82 5.82 0 1 0 5.41 5.83V9.31a7.38 7.38 0 0 0 4.32 1.4V7.57a4.35 4.35 0 0 1-3.27-1.75Z"/>
-      </svg>
-
-    </a>
-
-    <!-- Instagram -->
-    <a href="https://www.instagram.com/thebrightlightchurch/"
-       target="_blank"
-       rel="noopener noreferrer"
-       aria-label="Follow Bright Light Church on Instagram"
-       title="Instagram">
-
-      <svg viewBox="0 0 24 24"
-           fill="none"
-           stroke="currentColor"
-           stroke-width="1.8"
-           aria-hidden="true">
-
-        <rect x="3" y="3" width="18" height="18" rx="5"/>
-        <circle cx="12" cy="12" r="4"/>
-        <circle cx="17.5" cy="6.5" r="1"
-                fill="currentColor" stroke="none"/>
-
-      </svg>
-
-    </a>
-
-    <!-- Facebook -->
-    <a href="https://www.facebook.com/share/1H7ViUVxEF/?mibextid=wwXIfr"
-       target="_blank"
-       rel="noopener noreferrer"
-       aria-label="Follow Bright Light Church on Facebook"
-       title="Facebook">
-
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor"
-          d="M14 21v-8h2.7l.4-3H14V8c0-.9.3-1.5 1.6-1.5h1.7V3.8c-.3 0-1.3-.2-2.5-.2-2.5 0-4.2 1.5-4.2 4.3V10H8v3h2.6v8Z"/>
-      </svg>
-
-    </a>
-
-    <!-- YouTube -->
-    <a href="https://www.youtube.com/@brightlighttv9928"
-       target="_blank"
-       rel="noopener noreferrer"
-       aria-label="Watch Bright Light Church on YouTube"
-       title="YouTube">
-
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-
-        <path fill="currentColor"
-          d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8Z"/>
-
-        <path d="M10 8.5 16 12 10 15.5Z"
-              class="blc-youtube-play"/>
-
-      </svg>
-
-    </a>
-
+</style>
+</head>
+<body class="services-page">
+<header class="site-header"><div class="topline"><span>BRIGHT LIGHT CHURCH · ANAHUAC, TEXAS</span><span>SUNDAY SCHOOL 9:15 AM <i>·</i> WORSHIP 10:30 AM</span></div><div class="nav-wrap"><a href="index.html" class="brand" aria-label="Bright Light Church home"><span class="brand-mark">✦</span><span><strong>BRIGHT LIGHT</strong><small>CHURCH · A LIGHT TO THE WORLD</small></span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">☰</button><nav id="main-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">Our Story</a><a href="leadership.html">Leadership</a><a href="ministries.html">Ministries</a><a href="watch.html">Watch</a><a href="events.html">Events</a><a href="services.html" class="current" aria-current="page">Services</a><a href="visit.html">Plan a Visit</a><a href="giving.html">Give</a><a class="nav-cta" href="contact.html">Connect With Us <span>↗</span></a></nav></div></header>
+<main class="blc-services">
+<section class="page-hero svc-hero" data-blc-page="services" data-blc-slot="section-01" data-blc-editor-label="Services hero">
+  <div class="svc-hero-media" data-blc-image data-image="assets/images/services/worship.jpg" aria-hidden="true"></div>
+  <div class="container svc-reveal">
+    <div class="eyebrow">CHURCH SERVICES · ANAHUAC, TEXAS</div>
+    <h1 data-blc-title>Ministry through <em>life’s moments.</em></h1>
+    <p data-blc-caption>From milestones of joy to seasons of uncertainty, Bright Light Church is here to walk alongside you with faith, compassion, and the love of Jesus Christ.</p>
+    <a class="btn btn-gold" href="#service-inquiry">Request a service <span>↓</span></a>
   </div>
-
-  <p class="blc-social-tagline">
-    Follow us. Stay encouraged. Share His light.
-  </p>
-
-</div>
-
-<!-- END BRIGHT LIGHT CHURCH SOCIAL MEDIA -->
-</div><div class="footer-bottom container"><span>© <span id="year"></span> Bright Light Church. All rights reserved.</span><span>Built on the Word of God · Anahuac, Texas</span></div></footer><script src="script.js" defer></script>
-<!-- Bright Light Church Visual Content Manager -->
+</section>
+<section class="section svc-offerings" data-blc-page="services" data-blc-slot="section-02" data-blc-editor-label="Services introduction">
+  <div class="container">
+    <div class="svc-intro svc-reveal"><div class="eyebrow">FAITH IN EVERY SEASON</div><h2 data-blc-title>We are here <em>to serve.</em></h2><p data-blc-caption>As a non-denominational, Bible-rooted church, we welcome opportunities to support individuals and families through worship, spiritual milestones, and compassionate care. Explore the services below and reach out to discuss your needs with our church leadership.</p></div>
+    <div class="svc-grid"><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-01" data-blc-editor-label="Weddings">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/weddings.jpg" role="img" aria-label="Weddings illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M27 54a18 18 0 1 1 24-17M45 37a18 18 0 1 1-24 17"/><circle cx="27" cy="36" r="18"/><circle cx="45" cy="36" r="18"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Weddings</h3><p data-blc-caption>Celebrate the covenant of marriage through a Christ-centered ceremony. Inquire about pastoral guidance, ceremony arrangements, and preparation for your special day.</p><a href="#service-inquiry" data-service="Weddings" aria-label="Inquire about Weddings">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-02" data-blc-editor-label="Baptisms">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/baptisms.jpg" role="img" aria-label="Baptisms illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 6C30 18 18 29 18 42a18 18 0 0 0 36 0C54 29 42 18 36 6Z M8 65q7-5 14 0t14 0t14 0t14 0"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Baptisms</h3><p data-blc-caption>Take a meaningful step in your walk with Jesus Christ through water baptism, a public profession of faith and a testimony of new life in Him.</p><a href="#service-inquiry" data-service="Baptisms" aria-label="Inquire about Baptisms">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-03" data-blc-editor-label="Funeral &amp; Memorial Services">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/funerals.jpg" role="img" aria-label="Funeral &amp; Memorial Services illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 14v44M23 28h26M36 64c-19-4-28-14-29-27m29 27c19-4 28-14 29-27M10 48l-3-11 12 3m43 8 3-11-12 3"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Funeral &amp; Memorial Services</h3><p data-blc-caption>Honor the life and memory of a loved one through a service of remembrance, Scripture, prayer, and compassionate pastoral support.</p><a href="#service-inquiry" data-service="Funeral &amp; Memorial Services" aria-label="Inquire about Funeral &amp; Memorial Services">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-04" data-blc-editor-label="Baby &amp; Child Dedications">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/dedications.jpg" role="img" aria-label="Baby &amp; Child Dedications illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 29C25 10 6 23 11 37c3 9 15 18 25 25 10-7 22-16 25-25C66 23 47 10 36 29Z M36 6v12M30 12h12"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Baby &amp; Child Dedications</h3><p data-blc-caption>Bring your family together in prayer as you dedicate your child to the Lord and commit to nurturing a home grounded in faith.</p><a href="#service-inquiry" data-service="Baby &amp; Child Dedications" aria-label="Inquire about Baby &amp; Child Dedications">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-05" data-blc-editor-label="Sunday Worship">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/worship.jpg" role="img" aria-label="Sunday Worship illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 6v17M29 13h14M8 36l28-17 28 17M14 34v31h44V34M30 65V46h12v19"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Sunday Worship</h3><p data-blc-caption>Gather for prayer, praise and worship, and biblical preaching that encourages a deeper relationship with Jesus Christ. Worship begins Sundays at 10:30 AM.</p><a href="#service-inquiry" data-service="Sunday Worship" aria-label="Inquire about Sunday Worship">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-06" data-blc-editor-label="Holy Communion">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/communion.jpg" role="img" aria-label="Holy Communion illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h32l-3 20c-1 10-8 15-13 15S13 39 12 29L9 9ZM25 44v17M14 62h22M45 45l11-7 9 6v16H45Z M50 49l10 6"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Holy Communion</h3><p data-blc-caption>Remember the sacrifice of Jesus Christ through the observance of the Lord’s Supper. Inquire about communion and upcoming observances.</p><a href="#service-inquiry" data-service="Holy Communion" aria-label="Inquire about Holy Communion">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-07" data-blc-editor-label="Pastoral Care &amp; Spiritual Guidance">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/pastoral-care.jpg" role="img" aria-label="Pastoral Care &amp; Spiritual Guidance illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19q14-5 28 5 14-10 28-5v36q-14-5-28 5-14-10-28-5V19ZM36 24v36M17 32l10 3m18 0 10-3M17 43l10 3m18 0 10-3"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Pastoral Care &amp; Spiritual Guidance</h3><p data-blc-caption>Seek Christ-centered encouragement and spiritual guidance in times of transition, personal challenges, or questions about your faith.</p><a href="#service-inquiry" data-service="Pastoral Care &amp; Spiritual Guidance" aria-label="Inquire about Pastoral Care &amp; Spiritual Guidance">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-08" data-blc-editor-label="Prayer &amp; Intercession">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/prayer.jpg" role="img" aria-label="Prayer &amp; Intercession illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 8v17M27.5 16.5h17M8 51l12-13 11 8 5-8 5 8 11-8 12 13-12 13H20Z"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Prayer &amp; Intercession</h3><p data-blc-caption>Share a prayer request or inquire about prayer support as we stand together in faith and lift up individuals, families, and our community.</p><a href="#service-inquiry" data-service="Prayer &amp; Intercession" aria-label="Inquire about Prayer &amp; Intercession">Inquire about this service →</a></div>
+</article><article class="svc-card svc-reveal" data-blc-page="services" data-blc-slot="card-02-09" data-blc-editor-label="Church Membership">
+  <div class="svc-photo media-placeholder" data-blc-image data-image="assets/images/services/membership.jpg" role="img" aria-label="Church Membership illustration or photograph">
+    <div class="placeholder-label" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="22" r="9"/><circle cx="14" cy="31" r="6"/><circle cx="58" cy="31" r="6"/><path d="M19 62V48a17 17 0 0 1 34 0v14M5 59V46a9 9 0 0 1 13-8M67 59V46a9 9 0 0 0-13-8"/></svg></div>
+  </div>
+  <div class="svc-card-copy"><h3 data-blc-title>Church Membership</h3><p data-blc-caption>Learn more about becoming part of the Bright Light Church family, growing in your faith, and finding meaningful opportunities to serve.</p><a href="#service-inquiry" data-service="Church Membership" aria-label="Inquire about Church Membership">Inquire about this service →</a></div>
+</article></div>
+  </div>
+</section>
+<section class="svc-quote" data-blc-skip aria-label="Scripture"><div class="container svc-reveal"><blockquote>“By love serve one another.”</blockquote><p>GALATIANS 5:13 (KJV)</p></div></section>
+<section id="service-inquiry" class="section svc-request" data-blc-skip>
+  <div class="container svc-request-layout">
+    <div class="content-stack svc-reveal"><div class="eyebrow">LET US WALK WITH YOU</div><h2>How can we <em>serve you?</em></h2><p>Tell us which service you are interested in and share a few details. Our church leadership will review your inquiry and follow up to discuss the next steps.</p><p>Submitting an inquiry does not confirm a reservation or ceremony date. Availability and any applicable arrangements will be discussed directly with you.</p><div class="details"><div><strong>Church phone</strong><a class="svc-contact" href="tel:+14092674404">409-267-4404</a></div><div><strong>Church email</strong><a class="svc-contact" href="mailto:thelightanahuac@gmail.com">thelightanahuac@gmail.com</a></div><div><strong>Visit us</strong><span>513 FM 2041, Anahuac, TX 77514</span></div></div></div>
+    <div class="contact-panel svc-reveal"><div class="eyebrow">SERVICE INQUIRY</div><h3>Request a Church Service</h3><p>Required fields are marked with an asterisk (*).</p>
+      <form id="service-inquiry-form" action="https://formspree.io/f/xyejdbyv" method="POST">
+        <input type="hidden" name="_subject" value="Bright Light Church — New Service Inquiry">
+        <input type="hidden" name="source" value="Church Services Page">
+        <div hidden><label for="svc-gotcha">Leave this field empty</label><input id="svc-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+        <label for="svc-name">Your name *</label><input id="svc-name" name="name" autocomplete="name" placeholder="First and last name" required maxlength="160">
+        <label for="svc-email">Email address *</label><input id="svc-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+        <label for="svc-phone">Phone number (optional)</label><input id="svc-phone" type="tel" name="phone" autocomplete="tel" placeholder="(000) 000-0000" maxlength="40">
+        <label for="svc-topic">Which service are you interested in? *</label><select id="svc-topic" name="topic" required><option value="" selected disabled>Select a church service</option><option value="Weddings">Weddings</option>
+<option value="Baptisms">Baptisms</option>
+<option value="Funeral &amp; Memorial Services">Funeral &amp; Memorial Services</option>
+<option value="Baby &amp; Child Dedications">Baby &amp; Child Dedications</option>
+<option value="Sunday Worship">Sunday Worship</option>
+<option value="Holy Communion">Holy Communion</option>
+<option value="Pastoral Care &amp; Spiritual Guidance">Pastoral Care &amp; Spiritual Guidance</option>
+<option value="Prayer &amp; Intercession">Prayer &amp; Intercession</option>
+<option value="Church Membership">Church Membership</option><option value="Other">Other</option></select>
+        <label for="svc-date">Preferred date (optional)</label><input id="svc-date" name="preferred_date" type="date">
+        <label for="svc-message">Tell us how we can help *</label><textarea id="svc-message" name="message" rows="5" placeholder="Share a few details about your inquiry." required maxlength="4000"></textarea>
+        <p class="svc-privacy">Your inquiry is delivered through our online form provider, Formspree. Please do not include medical records, financial details, or other highly sensitive information.</p>
+        <button type="submit" class="btn btn-gold">Send Service Inquiry <span>↗</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><div class="container footer-grid"><div><a class="footer-brand" href="index.html">✦ &nbsp; BRIGHT LIGHT CHURCH</a><p>Rooted in the Word. Shining His Light.<br>Leaving a Legacy of Faith.</p><p class="foot-small">Under the leadership of Pastor Archie F. Speights</p></div><div><h3>Worship With Us</h3><p>513 FM 2041<br>Anahuac, TX 77514</p><p>Sunday School · 9:15 AM<br>Devotion &amp; Prayer · 10:00 AM<br>Worship Service · 10:30 AM</p><a href="visit.html">Plan your visit ↗</a></div><div><h3>Explore</h3><a href="about.html">Our Story</a><a href="ministries.html">Ministries</a><a href="watch.html">Bright Light TV</a><a href="events.html">Upcoming Events</a><a href="services.html">Church Services</a><a href="contact.html">Contact &amp; Prayer</a></div><div class="footer-social-section"><h3>Stay Connected</h3><p>Faith doesn't end on Sunday.</p><div class="blc-social-links">
+<a href="https://www.tiktok.com/@bl.church" target="_blank" rel="noopener noreferrer" aria-label="Follow Bright Light Church on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82a4.3 4.3 0 0 1-1.05-2.67h-3.14v12.5a2.65 2.65 0 1 1-2.27-2.62V9.82a5.82 5.82 0 1 0 5.41 5.83V9.31a7.38 7.38 0 0 0 4.32 1.4V7.57a4.35 4.35 0 0 1-3.27-1.75Z"/></svg></a>
+<a href="https://www.instagram.com/thebrightlightchurch/" target="_blank" rel="noopener noreferrer" aria-label="Follow Bright Light Church on Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+<a href="https://www.facebook.com/share/1H7ViUVxEF/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Follow Bright Light Church on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 21v-8h2.7l.4-3H14V8c0-.9.3-1.5 1.6-1.5h1.7V3.8c-.3 0-1.3-.2-2.5-.2-2.5 0-4.2 1.6-4.2 4.3V10H8v3h2.6v8Z"/></svg></a>
+<a href="https://www.youtube.com/@brightlighttv9928" target="_blank" rel="noopener noreferrer" aria-label="Watch Bright Light Church on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8Z"/><path d="M10 8.5 16 12 10 15.5Z" class="blc-youtube-play"/></svg></a>
+</div><p class="blc-social-tagline">Follow us. Stay encouraged. Share His light.</p></div></div><div class="footer-bottom container"><span>© <span id="year"></span> Bright Light Church. All rights reserved.</span><span>Built on the Word of God · Anahuac, Texas</span></div></footer>
+<script src="script.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="membership/config.js"></script>
 <script src="membership/blc-auto-markers.js" defer></script>
 <script src="membership/blc-public-content.js" defer></script>
-</body></html>
+<script>
+(function () {
+  'use strict';
+  const topic = document.getElementById('svc-topic');
+  document.querySelectorAll('.blc-services [data-service]').forEach(link => {
+    link.addEventListener('click', () => { topic.value = link.dataset.service; });
+  });
+  // One-time scroll entrance effects; content is never hidden if scripts fail.
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } });
+    }, {threshold:0.12});
+    document.querySelectorAll('.blc-services .svc-reveal').forEach(node => observer.observe(node));
+  }
+})();
+</script>
+</body>
+</html>
+
+
+

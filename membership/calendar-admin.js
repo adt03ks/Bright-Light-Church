@@ -1537,255 +1537,45 @@
   // =========================================
 
   function renderMembers() {
-
     const target = $('member-list');
-
     target.replaceChildren();
-
-    const filter =
-
-      $('birthday-filter').value;
-
-    const needle =
-
-      $('member-search').value.trim().toLowerCase();
-
+    const filter = $('birthday-filter').value;
+    const needle = $('member-search').value.trim().toLowerCase();
     const today = chicagoToday();
-
-    const filtered = members.filter(member => {
-
-      const searchable =
-
-        `${member.first_name} ${member.last_name} ${member.preferred_name || ''} ${member.honorific || ''}`
-
-          .toLowerCase();
-
-      if (
-
-        needle &&
-
-        !searchable.includes(needle)
-
-      ) {
-
-        return false;
-
+    const eligible = m => (ageAt(m.date_of_birth,today) ?? -1) >= 18 && m.membership_status === 'active';
+    const permitted = m => eligible(m) && consents.get(m.id)?.show_publicly === true && !!consents.get(m.id)?.consent_confirmed_at;
+    const upcoming = m => {
+      if (!m.date_of_birth) return '9999-12-31';
+      const [,month,day] = m.date_of_birth.split('-').map(Number);
+      let y = Number(today.slice(0,4));
+      const date = year => new Date(Date.UTC(year,month-1,Math.min(day,new Date(Date.UTC(year,month,0)).getUTCDate()))).toISOString().slice(0,10);
+      const thisYear=date(y); return thisYear < today ? date(y+1) : thisYear;
+    };
+    const filtered=members.filter(m=>{
+      if (needle && !`${m.first_name} ${m.last_name} ${m.preferred_name||''} ${m.honorific||''}`.toLowerCase().includes(needle)) return false;
+      return filter==='approved'?permitted(m):filter==='not-approved'?eligible(m)&&!permitted(m):filter==='ineligible'?!eligible(m):true;
+    }).sort((a,b)=>upcoming(a).localeCompare(upcoming(b))||nameOf(a).localeCompare(nameOf(b)));
+    $('member-count').textContent=`${filtered.length} matching member${filtered.length===1?'':'s'}${filtered.length>100?' · showing first 100':''}`;
+    if(!filtered.length){target.append(el('p','count','No matching members found.'));return;}
+    for(const member of filtered.slice(0,100)){
+      const consent=consents.get(member.id);
+      const choice=consent?.member_media_consent;
+      const approved=permitted(member);
+      const mediaReady=approved && choice===true;
+      const privateImage=/^birthdays\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(consent?.image_path||'');
+      const row=el('div','member-row'),details=el('div'),actions=el('div','row-actions');
+      details.append(el('strong','',nameOf(member)),el('p','',`Next birthday: ${member.date_of_birth?dateLabel(upcoming(member)):'Not entered'} · ${member.membership_status}`));
+      const status=!eligible(member)?'Private · ineligible':choice===false?'Member declined':choice!==true?(approved?'Legacy name-only approval':'Awaiting member consent'):!approved?'Consent recorded · display paused':privateImage?'Image on file':consent?.image_path?'Legacy image · replace securely':'Image needed';
+      actions.append(el('span','pill'+(mediaReady?'':' draft'),status));
+      if(mediaReady){const link=el('a','btn secondary small',privateImage?'Preview or replace image':'Upload birthday image');link.href='admin.html?member='+encodeURIComponent(member.id);actions.append(link);}
+      // Staff may pause publication or resume a member's explicit Yes.
+      // They cannot grant consent or override an explicit No.
+      if(approved || (eligible(member)&&choice===true)){
+        const toggle=el('button','btn secondary small',approved?'Pause public display':'Resume public display');
+        toggle.type='button';toggle.addEventListener('click',()=>changeConsent(member,approved,toggle));actions.append(toggle);
       }
-
-      const adult =
-
-        (ageAt(member.date_of_birth, today) ?? -1) >= 18 &&
-
-        member.membership_status === 'active';
-
-      const approved =
-
-        consents.get(member.id)?.show_publicly === true;
-
-      if (filter === 'approved') {
-
-        return approved;
-
-      }
-
-      if (filter === 'not-approved') {
-
-        return adult && !approved;
-
-      }
-
-      if (filter === 'ineligible') {
-
-        return !adult;
-
-      }
-
-      return true;
-
-    });
-
-    $('member-count').textContent =
-
-      `${filtered.length} member${filtered.length === 1 ? '' : 's'} matched${filtered.length > 100 ? ' · showing the first 100' : ''}`;
-
-    if (!filtered.length) {
-
-      target.append(
-
-        el(
-
-          'p',
-
-          'count',
-
-          'No matching members found.'
-
-        )
-
-      );
-
-      return;
-
+      row.append(details,actions);target.append(row);
     }
-
-    for (const member of filtered.slice(0, 100)) {
-
-      const age =
-
-        ageAt(member.date_of_birth, today);
-
-      const eligible =
-
-        age !== null &&
-
-        age >= 18 &&
-
-        member.membership_status === 'active';
-
-      const approved =
-
-        consents.get(member.id)?.show_publicly === true;
-
-      const row = el('div', 'member-row');
-
-      const details = el('div');
-
-      const actions = el('div', 'row-actions');
-
-      details.append(
-
-        el(
-
-          'strong',
-
-          '',
-
-          nameOf(member)
-
-        )
-
-      );
-
-      details.append(
-
-        el(
-
-          'p',
-
-          '',
-
-          `Birthday: ${member.date_of_birth ? member.date_of_birth.slice(5) : 'Not entered'} · Status: ${member.membership_status}`
-
-        )
-
-      );
-
-      if (!eligible) {
-
-        const statusClass =
-
-          'pill ' +
-
-          (
-
-            age !== null && age < 18
-
-              ? 'minor'
-
-              : 'muted'
-
-          );
-
-        const statusText =
-
-          age === null
-
-            ? 'DOB missing'
-
-            : age < 18
-
-              ? 'Minor · private'
-
-              : 'Inactive / pending';
-
-        actions.append(
-
-          el(
-
-            'span',
-
-            statusClass,
-
-            statusText
-
-          )
-
-        );
-
-      } else {
-
-        actions.append(
-
-          el(
-
-            'span',
-
-            'pill' + (approved ? '' : ' draft'),
-
-            approved
-
-              ? 'Public approved'
-
-              : 'Private'
-
-          )
-
-        );
-
-      }
-
-      const toggle = el(
-
-        'button',
-
-        'btn secondary small',
-
-        approved
-
-          ? 'Remove Birthday'
-
-          : 'Approve Birthday'
-
-      );
-
-      toggle.type = 'button';
-
-      toggle.disabled = !eligible;
-
-      toggle.addEventListener(
-
-        'click',
-
-        () => changeConsent(
-
-          member,
-
-          approved,
-
-          toggle
-
-        )
-
-      );
-
-      actions.append(toggle);
-
-      row.append(details, actions);
-
-      target.append(row);
-
-    }
-
   }
 
   // =========================================
@@ -1812,7 +1602,7 @@
 
           'blc_birthday_publication',
 
-          'member_id,show_publicly,consent_confirmed_at',
+          'member_id,show_publicly,consent_confirmed_at,member_media_consent,member_media_consent_at,image_path',
 
           'member_id'
 
@@ -1958,112 +1748,18 @@
   // UPDATE BIRTHDAY CONSENT
   // =========================================
 
-  async function changeConsent(
-
-    member,
-
-    wasApproved,
-
-    button
-
-  ) {
-
-    const name = nameOf(member);
-
-    const newStatus = !wasApproved;
-
-    if (newStatus) {
-
-      const confirmed = window.confirm(
-
-        `Has ${name} personally given permission to display their name and birthday (month and day only) on the PUBLIC Bright Light Church website?\n\nSelect OK ONLY if their permission has already been confirmed.`
-
-      );
-
-      if (!confirmed) {
-
-        return;
-
-      }
-
-    } else {
-
-      if (!window.confirm(
-
-        `Remove ${name} from the public birthday calendar?`
-
-      )) {
-
-        return;
-
-      }
-
-    }
-
-    button.disabled = true;
-
-    try {
-
-      unwrap(
-
-        await db
-
-          .from('blc_birthday_publication')
-
-          .upsert(
-
-            {
-
-              member_id: member.id,
-
-              show_publicly: newStatus
-
-            },
-
-            {
-
-              onConflict: 'member_id'
-
-            }
-
-          )
-
-      );
-
-      await Promise.all([
-
-        loadMembers(),
-
-        loadPublicBirthdays()
-
-      ]);
-
-      notice(
-
-        newStatus
-
-          ? `${name}'s birthday may now appear when it is within 30 days.`
-
-          : `${name}'s birthday is now private.`
-
-      );
-
-    } catch (error) {
-
-      notice(
-
-        'Unable to update birthday permission: ' +
-
-        error.message,
-
-        true
-
-      );
-
-      button.disabled = false;
-
-    }
-
+  async function changeConsent(member,wasApproved,button){
+    const newStatus=!wasApproved;
+    if(newStatus && consents.get(member.id)?.member_media_consent!==true){notice('Only the member may grant publication consent.',true);return;}
+    if(!window.confirm(`${newStatus?'Resume':'Pause'} public birthday display for ${nameOf(member)}? This does not change the member’s recorded consent.`))return;
+    button.disabled=true;
+    try{
+      let q=db.from('blc_birthday_publication').update({show_publicly:newStatus}).eq('member_id',member.id).eq('show_publicly',wasApproved);
+      if(newStatus)q=q.eq('member_media_consent',true);
+      unwrap(await q.select('member_id').single());
+      await Promise.all([loadMembers(),loadPublicBirthdays()]);
+      notice(newStatus?'Public display resumed.':'Public display paused.');
+    }catch(error){notice('Unable to change display: '+error.message,true);button.disabled=false;}
   }
 
   // =========================================

@@ -238,7 +238,7 @@ function activationEligible(m){
     if(m.date_of_birth){const d=new Date(m.date_of_birth+'T12:00:00');const now=new Date();const adult=new Date(now.getFullYear()-18,now.getMonth(),now.getDate(),23,59,59);if(d>adult)return false;}
     return !roster.some(x=>x.id!==m.id && (x.email||'').trim().toLowerCase()===m.email.trim().toLowerCase());
 }
-async function refreshMemberActivation(m){
+{
     const version=++activationVersion, panel=byId('memberActivationPanel');
     panel.classList.toggle('hidden',!canInviteMembers||!!m.auth_user_id);
     byId('memberActivationConfirm').checked=false;byId('sendMemberActivation').disabled=true;byId('sendMemberActivation').dataset.ready='no';byId('memberActivationConfirmLabel').hidden=true;

@@ -1,12 +1,13 @@
 'use strict';
 let roster=[], households=[],selectedId=null;
+let canInviteMembers=false, activationVersion=0, activationBusy=false;
 const displayName=m=>[m.honorific,m.first_name,m.last_name].filter(Boolean).join(' ');
 function linkButton(label,fn){const b=document.createElement('button');b.type='button';b.className='secondary linkbutton';b.textContent=label;b.addEventListener('click',fn);return b;}
 function textRow(container,label,value){const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=label+': ';p.append(strong,document.createTextNode(value||'—'));container.append(p);}
-async function refreshAdmin(){const user=await currentUser();const {data:staff,error:roleError}=user?await client.from('blc_staff_permissions').select('permission').eq('auth_user_id',user.id).eq('permission','members_edit').maybeSingle():{data:null};const authorized=!!staff;byId('loginPanel').classList.toggle('hidden',!!user);byId('dashboard').classList.toggle('hidden',!authorized);byId('signOut').classList.toggle('hidden',!user);if(roleError)return notify(roleError.message,true);if(user&&!authorized)return notify('This account is not authorized to edit church member records. Use the Staff Portal for your available tools.',true);if(authorized)await loadMembers();}
+async function refreshAdmin(){const user=await currentUser();const {data:staff,error:roleError}=user?await client.from('blc_staff_permissions').select('permission').eq('auth_user_id',user.id).eq('permission','members_edit').maybeSingle():{data:null};const authorized=!!staff;byId('loginPanel').classList.toggle('hidden',!!user);byId('dashboard').classList.toggle('hidden',!authorized);byId('signOut').classList.toggle('hidden',!user);if(roleError)return notify(roleError.message,true);if(user&&!authorized)return notify('This account is not authorized to edit church member records. Use the Staff Portal for your available tools.',true);canInviteMembers=false;if(authorized){const approval=await client.rpc('blc_can_approve_profile_links');canInviteMembers=!approval.error&&approval.data===true;await loadMembers();}else{selectedId=null;roster=[];byId('profileCard').classList.add('hidden');byId('memberActivationPanel').classList.add('hidden');}}
 async function loadMembers(){
  const [mr,hr]=await Promise.all([
-  client.from('blc_members').select('id,member_number,first_name,last_name,honorific,preferred_name,email,phone,membership_status,date_of_birth,anniversary_date,street_address,city,state,postal_code,spouse_name_text,household_name_text,spouse_member_id,household_id').order('last_name').limit(1000),
+  client.from('blc_members').select('id,member_number,auth_user_id,email_unavailable,mobile_unavailable,first_name,last_name,honorific,preferred_name,email,phone,membership_status,date_of_birth,anniversary_date,street_address,city,state,postal_code,spouse_name_text,household_name_text,spouse_member_id,household_id').order('last_name').limit(1000),
   client.from('blc_households').select('id,household_name').order('household_name').limit(1000)
  ]);
  if(mr.error)return notify(mr.error.message,true);if(hr.error)return notify(hr.error.message,true);
@@ -20,8 +21,8 @@ async function loadMembers(){
 }
 function fillSelect(id,items,chosen,excludeId){const sel=byId(id);sel.replaceChildren(new Option('Not linked / unassigned',''));for(const m of items){if(m.id===excludeId)continue;sel.add(new Option(m.household_name||displayName(m),m.id));}sel.value=chosen||'';}
 function fillChoices(){fillSelect('addSpouse',roster,'',null);fillSelect('addHousehold',households,'',null);}
-function renderMembers(){const search=byId('search').value.trim().toLowerCase(),status=byId('filter').value;const filtered=roster.filter(m=>(status==='all'||m.membership_status===status)&&[m.first_name,m.last_name,m.email,m.phone].join(' ').toLowerCase().includes(search));byId('resultsNote').textContent=`Showing ${filtered.length} of ${roster.length} loaded profiles.`;const tbody=byId('memberRows');tbody.replaceChildren();for(const m of filtered){const tr=document.createElement('tr'),name=document.createElement('td');name.append(linkButton(`${displayName(m)} (BLC-${String(m.member_number).padStart(6,'0')})`,()=>openCard(m.id)));appendMinorBadge(name,m.date_of_birth);const contact=document.createElement('td');contact.textContent=[m.email,m.phone].filter(Boolean).join(' • ');const status=document.createElement('td');status.textContent=m.membership_status;const action=document.createElement('td');const select=document.createElement('select');select.setAttribute('aria-label',`Status for ${displayName(m)}`);for(const opt of ['pending','active','inactive','visitor']){const option=new Option(opt,opt);option.selected=opt===m.membership_status;select.add(option);}select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('blc_members').update({membership_status:select.value}).eq('id',m.id);if(error)notify(error.message,true);else notify('Member status updated.');await loadMembers();});action.append(select);tr.append(name,contact,status,action);tbody.append(tr);}}
-function openCard(id){const m=roster.find(x=>x.id===id);if(!m)return notify('Member is outside the current directory page.',true);selectedId=id;byId('profileCard').classList.remove('hidden');byId('cardTitle').textContent=displayName(m);appendMinorBadge(byId('cardTitle'),m.date_of_birth);const d=byId('cardDetails');d.replaceChildren();textRow(d,'Member ID',`BLC-${String(m.member_number).padStart(6,'0')}`);textRow(d,'Contact',[m.email,m.phone].filter(Boolean).join(' • '));textRow(d,'Home address',[m.street_address,m.city,m.state,m.postal_code].filter(Boolean).join(', '));textRow(d,'Status',m.membership_status);textRow(d,'Date of birth',m.date_of_birth);textRow(d,'Wedding anniversary',m.anniversary_date);const links=byId('cardLinks');links.replaceChildren();const spouse=roster.find(x=>x.id===m.spouse_member_id);if(spouse){links.append(linkButton('Spouse: '+displayName(spouse),()=>openCard(spouse.id)));}else{textRow(links,'Spouse',m.spouse_name_text||'Not linked');}
+function renderMembers(){const search=byId('search').value.trim().toLowerCase(),status=byId('filter').value;const filtered=roster.filter(m=>(status==='all'||m.membership_status===status)&&[m.first_name,m.last_name,m.email,m.phone].join(' ').toLowerCase().includes(search));byId('resultsNote').textContent=`Showing ${filtered.length} of ${roster.length} loaded profiles.`;const tbody=byId('memberRows');tbody.replaceChildren();for(const m of filtered){const tr=document.createElement('tr'),name=document.createElement('td');name.append(linkButton(`${displayName(m)} (BLC-${String(m.member_number).padStart(6,'0')})`,()=>openCard(m.id)));appendMinorBadge(name,m.date_of_birth);const contact=document.createElement('td');contact.textContent=[m.email,m.phone].filter(Boolean).join(' • ');const status=document.createElement('td');status.textContent=m.membership_status;const action=document.createElement('td');const select=document.createElement('select');select.setAttribute('aria-label',`Status for ${displayName(m)}`);for(const opt of ['pending','active','inactive','visitor']){const option=new Option(opt,opt);option.selected=opt===m.membership_status;select.add(option);}select.addEventListener('change',async()=>{select.disabled=true;const {error}=await client.from('blc_members').update({membership_status:select.value}).eq('id',m.id);if(error)notify(error.message,true);else notify('Member status updated.');await loadMembers();});action.append(select);const account=document.createElement('p');account.textContent=m.auth_user_id?'Account linked':'Account unlinked';action.append(account);if(canInviteMembers&&!m.auth_user_id){action.append(linkButton('Set Up Account',()=>{openCard(m.id);byId('memberActivationPanel').scrollIntoView({behavior:'smooth',block:'start'});}));}tr.append(name,contact,status,action);tbody.append(tr);}}
+function openCard(id){const m=roster.find(x=>x.id===id);if(!m)return notify('Member is outside the current directory page.',true);selectedId=id;void refreshMemberActivation(m);byId('profileCard').classList.remove('hidden');byId('cardTitle').textContent=displayName(m);appendMinorBadge(byId('cardTitle'),m.date_of_birth);const d=byId('cardDetails');d.replaceChildren();textRow(d,'Member ID',`BLC-${String(m.member_number).padStart(6,'0')}`);textRow(d,'Contact',[m.email,m.phone].filter(Boolean).join(' • '));textRow(d,'Home address',[m.street_address,m.city,m.state,m.postal_code].filter(Boolean).join(', '));textRow(d,'Status',m.membership_status);textRow(d,'Date of birth',m.date_of_birth);textRow(d,'Wedding anniversary',m.anniversary_date);const links=byId('cardLinks');links.replaceChildren();const spouse=roster.find(x=>x.id===m.spouse_member_id);if(spouse){links.append(linkButton('Spouse: '+displayName(spouse),()=>openCard(spouse.id)));}else{textRow(links,'Spouse',m.spouse_name_text||'Not linked');}
  const household=households.find(x=>x.id===m.household_id);if(household)links.append(linkButton('Household: '+household.household_name,()=>showHousehold(household.id)));else textRow(links,'Household',m.household_name_text||'Not assigned');
  const form = byId('editForm');
 
@@ -75,6 +76,9 @@ byId('addForm').addEventListener('submit', async e => {
         payload.honorific =
             form.elements.honorific.value.trim() || null;
 
+        delete payload.member_since;
+        if (payload.email?.trim()) payload.email_unavailable=false;
+        if (payload.phone?.trim()) payload.mobile_unavailable=false;
         const { error } = await client
             .from('blc_members')
             .insert(payload);
@@ -119,6 +123,8 @@ byId('editForm').addEventListener('submit', async e => {
 
         delete payload.member_since;
         delete payload.household_name_text;
+        if (payload.email?.trim()) payload.email_unavailable=false;
+        if (payload.phone?.trim()) payload.mobile_unavailable=false;
 
         const { error } = await client
             .from('blc_members')
@@ -221,4 +227,49 @@ byId('addHouseholdMember').addEventListener(
 
     }
 );
+// Member activation controls. The Edge Function independently verifies each request.
+async function activationRequest(body){
+    const {data,error}=await client.functions.invoke('member-activation',{body});
+    if(error){let detail;try{detail=await error.context?.json();}catch{}throw new Error(detail?.error||error.message||'Activation request failed');}
+    if(data?.error)throw new Error(data.error);return data;
+}
+function activationEligible(m){
+    if(!m || m.auth_user_id || m.membership_status!=='active' || m.email_unavailable || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((m.email||'').trim()))return false;
+    if(m.date_of_birth){const d=new Date(m.date_of_birth+'T12:00:00');const now=new Date();const adult=new Date(now.getFullYear()-18,now.getMonth(),now.getDate(),23,59,59);if(d>adult)return false;}
+    return !roster.some(x=>x.id!==m.id && (x.email||'').trim().toLowerCase()===m.email.trim().toLowerCase());
+}
+async function refreshMemberActivation(m){
+    const version=++activationVersion, panel=byId('memberActivationPanel');
+    panel.classList.toggle('hidden',!canInviteMembers||!!m.auth_user_id);
+    byId('memberActivationConfirm').checked=false;byId('sendMemberActivation').disabled=true;byId('sendMemberActivation').dataset.ready='no';byId('memberActivationConfirmLabel').hidden=true;
+    byId('cancelMemberActivation').hidden=true;byId('memberActivationEmail').textContent='Email on file: '+(m.email||'Not available');
+    const status=byId('memberActivationStatus');status.textContent='Checking invitation status…';
+    if(!canInviteMembers||m.auth_user_id)return;
+    try{
+        const {invitation}=await activationRequest({action:'status',member_id:m.id});
+        if(version!==activationVersion||selectedId!==m.id)return;
+        const active=invitation&&['prepared','sent'].includes(invitation.status);
+        const eligible=activationEligible(m);
+        status.textContent=active ? (invitation.status==='sent'?'Invitation sent. Expires no later than '+new Date(invitation.expires_at).toLocaleString()+'.':'Invitation preparation pending. Contact the administrator if it does not finish.') : (!eligible?'Not ready: verify a unique email, active membership and adult eligibility. Save any corrections first.':(invitation?'Previous invitation: '+invitation.status+'. Confirm eligibility before sending.':'Ready for individual invitation.'));
+        byId('memberActivationConfirmLabel').hidden=!!active||!eligible;
+        byId('cancelMemberActivation').hidden=invitation?.status!=='sent';
+        byId('sendMemberActivation').dataset.ready=(!active&&eligible)?'yes':'no';
+    }catch(e){if(version===activationVersion&&selectedId===m.id){status.textContent=e.message;byId('sendMemberActivation').dataset.ready='no';}}
+}
+byId('memberActivationConfirm').addEventListener('change',()=>{byId('sendMemberActivation').disabled=activationBusy||!byId('memberActivationConfirm').checked||byId('sendMemberActivation').dataset.ready!=='yes';});
+byId('sendMemberActivation').addEventListener('click',async()=>{
+    const m=roster.find(x=>x.id===selectedId);if(activationBusy||!canInviteMembers||!activationEligible(m)||!byId('memberActivationConfirm').checked||byId('sendMemberActivation').dataset.ready!=='yes')return;
+    if(!confirm('Send a secure account setup invitation to '+m.email+'?'))return;
+    activationBusy=true;byId('sendMemberActivation').disabled=true;
+    try{await activationRequest({action:'send',member_id:m.id,expected_email:m.email,adult_and_email_confirmed:true});notify('Account setup invitation submitted to the email provider.');if(selectedId===m.id)await refreshMemberActivation(m);}
+    catch(e){notify(e.message,true);if(selectedId===m.id){await refreshMemberActivation(m);byId('memberActivationStatus').textContent=e.message;}}
+    finally{activationBusy=false;}
+});
+byId('cancelMemberActivation').addEventListener('click',async()=>{
+    const m=roster.find(x=>x.id===selectedId);if(!m||activationBusy||!canInviteMembers)return;if(!confirm('Cancel this membership invitation?'))return;
+    activationBusy=true;byId('cancelMemberActivation').disabled=true;
+    try{await activationRequest({action:'cancel',member_id:m.id});notify('Invitation cancelled. The membership record remains unchanged.');}
+    catch(e){notify(e.message,true);}
+    finally{activationBusy=false;byId('cancelMemberActivation').disabled=false;if(selectedId===m.id)await refreshMemberActivation(m);}
+});
 refreshAdmin();

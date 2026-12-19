@@ -8,7 +8,7 @@
   const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const db = window.supabase?.createClient && window.BLC_SUPABASE_URL && window.BLC_SUPABASE_ANON_KEY
     ? window.supabase.createClient(window.BLC_SUPABASE_URL, window.BLC_SUPABASE_ANON_KEY) : null;
-  let events = [], birthdays = [], selected = null, currentMonth = null, requestToken = 0;
+  let events = [], birthdays = [], birthdayMedia = [], selected = null, currentMonth = null, requestToken = 0;
   const el = (tag, cls, text) => { const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e; };
   function churchToday() {
     const parts = new Intl.DateTimeFormat('en-US',{timeZone:CHURCH_TIMEZONE,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -87,7 +87,10 @@
     sidebar.append(head,el('p','blc-subtitle','Today through the next 30 days · Dates shown without birth years'));
     const birthdayList=el('div','blc-birthday-list');birthdayList.id='blc-birthday-list';sidebar.append(birthdayList);
     const status=el('p','blc-events-status');status.id='blc-calendar-status';status.setAttribute('aria-live','polite');
-    grid.append(calendar,sidebar);mount.append(heading,grid,status);
+    grid.append(calendar,sidebar);
+    const media=el('section','blc-birthday-media-panel');media.id='blc-birthday-media-panel';media.hidden=true;media.setAttribute('aria-label','Birthday announcements');
+    const style=document.createElement('style');style.textContent='#blc-birthday-media-panel[hidden]{display:none!important}#blc-birthday-media-panel{margin:24px 0;padding:20px;border:1px solid #c6a66e;border-radius:14px;background:#fffaf2;color:#142e42}#blc-birthday-media-panel .blc-birthday-media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}#blc-birthday-media-panel figure{margin:0;background:#081b30;color:#fff;border-radius:10px;overflow:hidden}#blc-birthday-media-panel img{width:100%;height:auto;max-height:620px;object-fit:contain;display:block}#blc-birthday-media-panel figcaption{padding:12px 16px;color:#fff}';
+    mount.append(heading,grid,media,status,style);
   }
 
   function itemsOn(day) {
@@ -566,18 +569,39 @@ function renderDetails() {
     if(!birthdays.length){target.append(el('p','blc-calendar-empty','No public birthdays are listed for the next 30 days. Members must opt in before their birthdays appear.'));return;}
     for(const birth of birthdays){const row=el('div','blc-birthday-item'),d=birthMonthDay(birth.birthday_on),box=el('div','blc-birthday-date');box.append(el('small','',d.month),el('strong','',String(d.day)));const copy=el('div');copy.append(el('div','blc-birthday-name',birth.display_name),el('div','blc-birthday-note',birth.birthday_on===churchToday()?'Today!':'Upcoming celebration'));row.append(box,copy);target.append(row);}
   }
+  function renderBirthdayMedia(){
+    const panel=document.getElementById('blc-birthday-media-panel');if(!panel)return;
+    panel.replaceChildren();panel.hidden=true;
+    const today=churchToday();
+    const visible=birthdayMedia.filter(b=>b.announcement_start<=today&&b.announcement_end>=today&&/^birthdays\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(b.image_path||''));
+    if(!visible.length)return;
+    panel.append(el('h3','','Celebrating Our Church Family'));
+    const grid=el('div','blc-birthday-media-grid');
+    for(const b of visible){
+      const figure=el('figure');const image=el('img');
+      const endpoint=new URL(window.BLC_SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/birthday-media-public');
+      endpoint.searchParams.set('path',b.image_path);
+      image.src=endpoint.href;image.alt='Birthday announcement for '+b.display_name;image.loading='lazy';
+      image.addEventListener('error',()=>{figure.remove();if(!grid.children.length)panel.hidden=true;});
+      const md=birthMonthDay(b.birthday_on);
+      figure.append(image,el('figcaption','',b.display_name+' · '+md.month+' '+md.day));grid.append(figure);
+    }
+    panel.append(grid);panel.hidden=false;
+  }
+
   async function load(){
     const token=++requestToken;const status=document.getElementById('blc-calendar-status');
     const first=new Date(Date.UTC(currentMonth.year,currentMonth.month,1));first.setUTCDate(first.getUTCDate()-first.getUTCDay());
     const start=isoDay(first),end=plusDays(start,41);status.textContent='Loading church calendar…';
     if(!db){status.textContent='Calendar configuration is missing. Contact the website administrator.';renderDays();renderBirthdays();return;}
     try{
-      const [e,b]=await Promise.all([
+      const [e,b,media]=await Promise.all([
        db.rpc('blc_public_calendar_events_v3', {
   p_start_date: start,
   p_end_date: end
 }),
-        db.rpc('blc_public_next_30_birthdays')
+        db.rpc('blc_public_next_30_birthdays'),
+        db.rpc('blc_public_birthday_announcements')
       ]);
       if(token!==requestToken)return;
       if(e.error)throw e.error;if(b.error)throw b.error;
@@ -585,6 +609,8 @@ function renderDetails() {
   .filter(isUpcomingChurchEvent);
 
 birthdays = Array.isArray(b.data) ? b.data : [];
+      birthdayMedia = !media.error && Array.isArray(media.data) ? media.data : [];
+      renderBirthdayMedia();
       renderDays();renderDetails();renderBirthdays();
 if (requestedEventId) {
 
@@ -614,7 +640,7 @@ if (requestedEventId) {
 
 }
 status.textContent=`Updated for Bright Light Church · ${monthNames[currentMonth.month]} ${currentMonth.year}`;
-    }catch(error){if(token!==requestToken)return;events=[];birthdays=[];renderDays();renderDetails();renderBirthdays();status.textContent='Unable to load events or birthdays. Check that the database upgrade has been installed.';console.warn('[BLC Calendar]',error);}
+    }catch(error){if(token!==requestToken)return;events=[];birthdays=[];birthdayMedia=[];renderBirthdayMedia();renderDays();renderDetails();renderBirthdays();status.textContent='Unable to load events or birthdays. Check that the database upgrade has been installed.';console.warn('[BLC Calendar]',error);}
   }
   
 const eventParams = new URLSearchParams(

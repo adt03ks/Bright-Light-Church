@@ -1,5 +1,24 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staff Portal | Bright Light Church</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="staff-upgrade.css"></head>
 <body><header><strong>BRIGHT LIGHT CHURCH</strong><div>Secure Staff & Membership Portal</div></header><main>
+  <div style="margin-bottom:20px;">
+
+    <a href="./portal.html"
+       style="
+          display:inline-block;
+          padding:12px 20px;
+          background:#081b30;
+          color:#e4c58d;
+          border:1px solid #c8a46a;
+          border-radius:7px;
+          text-decoration:none;
+          font-weight:700;
+       ">
+
+        &#8592; Back to My Church Portal
+
+    </a>
+
+</div>       
 <div class="row"><h1>My Church Portal</h1><button type="button" id="logout" class="secondary hidden">Sign Out</button></div><p id="message" class="notice" role="status" aria-live="polite">Checking your account…</p>
 <section class="panel" id="loginPanel" hidden><h2>Sign in</h2><form id="loginForm"><div class="grid"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label></div><button type="submit">Sign In</button></form></section>
 <section id="portal" hidden><div class="panel"><h2 id="welcome">Welcome</h2><p id="roleLabel"></p><p>These links reflect your assigned access. Each connected feature also checks permissions in Supabase.</p></div>

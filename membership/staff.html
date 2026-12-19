@@ -4,5 +4,86 @@
 <section class="panel" id="loginPanel" hidden><h2>Sign in</h2><form id="loginForm"><div class="grid"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label></div><button type="submit">Sign In</button></form></section>
 <section id="portal" hidden><div class="panel"><h2 id="welcome">Welcome</h2><p id="roleLabel"></p><p>These links reflect your assigned access. Each connected feature also checks permissions in Supabase.</p></div>
 <h2>My Membership</h2><div class="portal-grid"><a class="portal-tile" href="member.html"><strong>My Member Profile</strong><span id="profileHint">Review or submit your personal membership details.</span></a></div>
-<h2>Authorized Staff Tools</h2><div id="tools" class="portal-grid"></div><p id="noTools" class="hidden">No staff modules are currently assigned to your account. Your personal member profile is still available.</p></section>
+<h2>Authorized Staff Tools</h2><div id="tools" class="portal-grid"></div><p id="noTools" class="hidden">No staff modules are currently assigned to your account. Your personal member profile is still available.</p><!-- GIVELIFY ADMINISTRATIVE ACCESS CONTROL -->
+
+<section class="panel"
+         id="givelifyAccessPanel"
+         hidden>
+
+    <h2>Financial Account Access Management</h2>
+
+    <p>
+        Grant or revoke individual authorization
+        to access the Givelify management dashboard
+        through the Finance Center.
+    </p>
+
+    <p>
+        Restricted to Administrator and
+        Super Administrator accounts.
+    </p>
+
+    <form id="givelifyAccessForm">
+
+        <label>
+            Authorized User ID
+
+            <input
+                id="givelifyTargetUser"
+                type="text"
+                placeholder="Enter the user's Supabase UUID"
+                autocomplete="off"
+                required
+            >
+
+        </label>
+
+        <div class="row">
+
+            <button
+                type="submit"
+                value="check"
+                class="secondary">
+
+                Check Access
+
+            </button>
+
+            <button
+                type="submit"
+                value="grant">
+
+                Grant Access
+
+            </button>
+
+            <button
+                type="submit"
+                value="revoke"
+                class="secondary">
+
+                Revoke Access
+
+            </button>
+
+        </div>
+
+    </form>
+
+    <p id="givelifyAccessStatus"
+       class="notice"
+       role="status"
+       aria-live="polite">
+
+        Select an authorized account to manage access.
+
+    </p>
+
+    <small>
+        Permission changes are recorded in the
+        administrative audit log.
+        This does not create or modify Givelify credentials.
+    </small>
+
+</section></section>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="blc-common.js"></script><script src="staff.js"></script></body></html>

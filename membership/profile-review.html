@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Review Your Member Profile | Bright Light Church</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="profile-review.css"></head>
+<body><header><strong>BRIGHT LIGHT CHURCH</strong><div>Secure Membership Review</div></header><main class="activation-shell">
+<section class="activation-hero"><p class="eyebrow">YOUR CHURCH · YOUR CONNECTION</p><h1>Review your member profile</h1><p>Review and confirm your existing information for the new year. Your current login remains unchanged.</p></section>
+<p id="activationStatus" role="status" aria-live="polite">Checking your secure account…</p>
+<section class="panel" id="reviewLogin" hidden><h2>Sign in to continue</h2><form id="reviewLoginForm"><div class="grid"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label></div><button type="submit">Sign in</button></form><p><a href="login.html">Need help signing in? Open the member login page.</a></p></section>
+<section class="panel" id="reviewAdmin" hidden><h2>Member profile review request</h2><p id="reviewMember"></p><p id="reviewState"></p><p id="reviewRecipient"></p><label class="activation-check"><input type="checkbox" id="confirmRequest"> I have verified the member and approve this review request.</label><button id="requestReview" type="button">Request Profile Review</button> <button id="cancelReview" type="button" class="secondary">Cancel Pending Request</button><p id="manualEmailNote" hidden>Request recorded. Send the review message to the verified login address using your email app. This does not send automatically.</p><a id="openReviewEmail" hidden>Open Email Draft</a></section>
+<form id="activationForm" class="panel" hidden>
+<div class="activation-summary"><strong id="activationMemberId"></strong><span id="activationMembershipStatus"></span></div>
+<h2>Personal information</h2><div class="grid">
+<label>Title / honorific<input name="honorific" maxlength="100" autocomplete="honorific-prefix"></label>
+<label>Preferred name<input name="preferred_name" maxlength="100"></label>
+<label>First name<input name="first_name" readonly maxlength="100" autocomplete="given-name"></label>
+<label>Middle name<input name="middle_name" maxlength="100" autocomplete="additional-name"></label>
+<label>Last name<input name="last_name" readonly maxlength="100" autocomplete="family-name"></label>
+<label>Birth date (optional)<input name="date_of_birth" type="date" readonly autocomplete="bday"></label>
+<label>Wedding anniversary (if applicable)<input name="anniversary_date" type="date"></label></div>
+<h2>Contact information</h2><div class="grid">
+<label>Contact email on file<input id="activationEmail" type="email" readonly></label>
+<label>Mobile phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+<label class="activation-check"><input name="mobile_unavailable" type="checkbox"> I do not have a mobile phone</label>
+<label>Home phone<input name="home_phone" type="tel" maxlength="40"></label>
+<label>Street address<input name="street_address" maxlength="500" autocomplete="street-address"></label><label>City<input name="city" maxlength="100" autocomplete="address-level2"></label><label>State<input name="state" maxlength="30" autocomplete="address-level1"></label><label>ZIP / postal code<input name="postal_code" maxlength="30" autocomplete="postal-code"></label></div>
+<h2>Family information</h2><div class="grid"><label>Spouse name (if applicable)<input name="spouse_name_text" maxlength="160"></label><label>Household on file<input id="activationHousehold" readonly></label></div><p>Contact the church office to correct official family relationships, membership status or your sign-in email.</p>
+<p>Contact church administration to correct legal names, birth date, login email, or official family links. Your existing password is not changed by this review.</p><fieldset class="birthday-consent" style="margin:24px 0;padding:20px;border:1px solid #c8a46a;border-radius:12px">
+<legend style="font-weight:700">Birthday Publication &amp; Media Preferences</legend>
+<p>Bright Light Church enjoys celebrating our church family. Choose whether we may publicly celebrate your birthday. Your choice does not affect your membership or access to church services.</p>
+<label style="display:flex;align-items:flex-start;gap:12px;margin:14px 0"><input style="width:auto;flex:0 0 auto" type="radio" name="birthday_media_consent" value="yes" required><span><strong>Yes, celebrate my birthday!</strong><br>I authorize Bright Light Church – Anahuac to create and publish personalized birthday media featuring my name, birthday month and day, and an approved photograph or birthday graphic on the church website, official social media and online church communications.</span></label>
+<label style="display:flex;align-items:flex-start;gap:12px;margin:14px 0"><input style="width:auto;flex:0 0 auto" type="radio" name="birthday_media_consent" value="no" required><span><strong>No, please keep my birthday private.</strong><br>I do not authorize public birthday announcements or birthday-related media featuring me.</span></label>
+<p>Only active adults with a recorded birthdate may opt in. Your full birthdate and birth year are not published by the calendar. You may change this preference at any time. Previously shared posts or downloaded images may require separate removal.</p>
+</fieldset>
+<label class="activation-check"><input id="confirmProfile" type="checkbox" required> I confirm that this is my profile and that the information is accurate to the best of my knowledge.</label>
+<button type="submit" id="completeActivation">Confirm & Save My Profile</button></form>
+<p><a href="portal.html">Return to My Church Portal</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="profile-review.js?v=20261219-consent1"></script></body></html>

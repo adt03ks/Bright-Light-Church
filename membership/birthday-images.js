@@ -8,7 +8,8 @@
 
 (() => {
 
-    const BUCKET = 'blc-site-images';
+    const BUCKET = 'blc-birthday-images';
+    const PRIVATE_PATH = /^birthdays\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/;
 
     const MAX_SIZE = 5 * 1024 * 1024;
 
@@ -71,22 +72,17 @@
 
     }
 
-    function showSavedImage() {
-
+    async function showSavedImage() {
         clearPreview();
-
-        if (!savedImagePath) return;
-
-        const { data } = client.storage
-            .from(BUCKET)
-            .getPublicUrl(savedImagePath);
-
-        if (!data?.publicUrl) return;
-
-        preview.src = data.publicUrl;
-
-        preview.hidden = false;
-
+        if (!savedImagePath || !approved || !PRIVATE_PATH.test(savedImagePath)) return;
+        const token=loadToken,path=savedImagePath;
+        const {data,error}=await client.storage.from(BUCKET).download(path);
+        if(token!==loadToken || savedImagePath!==path || selectedFile || !approved) return;
+        if(error || !data){message('Unable to preview saved birthday image.',true);return;}
+        clearPreview();
+        previewObjectURL=URL.createObjectURL(data);
+        preview.src=previewObjectURL;
+        preview.hidden=false;
     }
 
     function churchToday() {
@@ -235,6 +231,7 @@
                     member_id,
                     show_publicly,
                     consent_confirmed_at,
+                    member_media_consent,
                     image_path
                 `)
                 .eq('member_id', memberId)
@@ -248,6 +245,7 @@
                 data?.image_path || null;
 
             approved = Boolean(
+                data?.member_media_consent === true &&
                 data?.show_publicly &&
                 data?.consent_confirmed_at &&
                 member.membership_status === 'active' &&
@@ -264,14 +262,16 @@
 
             byId('birthdayConsentStatus').textContent =
                 approved
-                    ? 'Public birthday publication approved.'
-                    : 'Public birthday publication is not approved or the member is not eligible.';
+                    ? 'Member has granted public birthday media consent.'
+                    : data?.member_media_consent === false ? 'Member declined publication. Upload disabled.'
+                    : data?.member_media_consent !== true ? 'Awaiting explicit media consent. Upload disabled.'
+                    : 'Public display paused or member is not eligible. Upload disabled.';
 
             showSavedImage();
 
             message(
                 savedImagePath
-                    ? 'Birthday announcement image loaded.'
+                    ? (PRIVATE_PATH.test(savedImagePath) ? 'Birthday image on file.' : 'Legacy public image on file. Replace securely after consent; remove the old file separately.')
                     : 'No birthday announcement image uploaded.'
             );
 
@@ -386,7 +386,7 @@
                 allowedTypes[file.type];
 
             const path =
-                'birthdays/' +
+                'birthdays/' + memberId + '/' +
                 crypto.randomUUID() +
                 '.' +
                 extension;
@@ -395,7 +395,7 @@
                 .from(BUCKET)
                 .upload(path, file, {
                     contentType: file.type,
-                    cacheControl: '3600',
+                    cacheControl: '0',
                     upsert: false
                 });
 
@@ -412,6 +412,7 @@
                 })
                 .eq('member_id', memberId)
                 .eq('show_publicly', true)
+                .eq('member_media_consent', true)
                 .not('consent_confirmed_at', 'is', null)
                 .select('member_id')
                 .single();
@@ -446,7 +447,7 @@
 
             if (token === loadToken) {
 
-                message(error.message, true);
+                message(error.message + ' Refresh the member profile before retrying.', true);
 
             }
 
@@ -512,7 +513,7 @@
                 clearPreview();
 
                 message(
-                    'Birthday announcement image removed.'
+                    'Birthday image detached from the calendar. Storage cleanup is handled separately.'
                 );
 
             }
@@ -521,7 +522,7 @@
 
             if (token === loadToken) {
 
-                message(error.message, true);
+                message(error.message + ' Refresh the member profile before retrying.', true);
 
             }
 

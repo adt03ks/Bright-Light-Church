@@ -1,1 +1,88 @@
 :root{font-family:system-ui,Arial,sans-serif;color:#152239;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}header{background:#0c1d33;color:#e8d4a1;padding:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}header a{color:white;margin-left:auto}main{max-width:1100px;margin:28px auto;padding:0 18px}section,form{margin-bottom:18px}#signin,#ledger,#statement,#hr{background:white;border:1px solid #e0e4eb;padding:20px;border-radius:12px}h1,h2{margin-top:0}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}label{display:flex;flex-direction:column;gap:5px;font-size:14px}input,select,textarea{padding:11px;border:1px solid #a7b1c1;border-radius:6px;background:white;width:100%;font:inherit}button{border:0;background:#152b4b;color:white;border-radius:7px;padding:11px 15px;cursor:pointer;align-self:end}button.muted{background:#5b6573}nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.top{display:flex;justify-content:space-between;align-items:center}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #dce1e9;padding:10px;font-size:14px}.paper{background:white;margin-top:18px;padding:26px;white-space:pre-wrap;border:1px solid #d7dce4;line-height:1.65;min-height:100px}#message{font-weight:600;color:#93421d}@media print{header,nav,form,button,label,#contributions,#message,h1,h2,h3,p,.top{display:none!important}body,main,#finance,#statement,#hr{background:white;margin:0;padding:0;border:0}#finance,#statement,#hr{display:block!important}#statementPreview,#verificationPreview{display:none!important;border:0;padding:0}body.print-statement #statementPreview,body.print-verify #verificationPreview{display:block!important}}
+/* =========================================
+   GIVELIFY ACCOUNT MANAGEMENT
+   ========================================= */
+
+#givelifyCard[hidden] {
+    display: none !important;
+}
+
+#givelifyCard {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+        125deg,
+        #111111 0%,
+        #24221d 100%
+    );
+    border: 1px solid #b59a62;
+    border-radius: 14px;
+    padding: 28px;
+    margin: 24px 0;
+    color: #ffffff;
+    box-shadow: 0 8px 28px rgba(0,0,0,.15);
+}
+
+#givelifyCard h2 {
+    color: #e0c795;
+    font-size: 24px;
+    margin: 12px 0;
+}
+
+#givelifyCard p {
+    color: #e1e1e1;
+    max-width: 700px;
+    line-height: 1.7;
+}
+
+.givelify-eyebrow {
+    color: #c8af79;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+.givelify-button {
+    display: inline-block;
+    background: #c8af79;
+    color: #141414 !important;
+    text-decoration: none;
+    font-weight: 700;
+    border-radius: 7px;
+    padding: 14px 24px;
+    margin-top: 10px;
+    transition: background .2s, transform .2s;
+}
+
+.givelify-button:hover {
+    background: #e0c795;
+    transform: translateY(-2px);
+}
+
+.givelify-button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+.givelify-security {
+    color: #bcbcbc;
+    margin-top: 18px;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    #givelifyCard {
+        padding: 20px;
+    }
+
+    .givelify-button {
+        display: block;
+        text-align: center;
+    }
+}
+
+@media print {
+    #givelifyCard {
+        display: none !important;
+    }
+}

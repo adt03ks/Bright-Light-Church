@@ -357,7 +357,20 @@ function openCard(id) {
     const links = byId('cardLinks');
 
     links.replaceChildren();
-
+if (
+    typeof canInviteMembers !== 'undefined' &&
+    canInviteMembers &&
+    m.auth_user_id &&
+    m.membership_status === 'active'
+) {
+    links.append(
+        linkButton('Request Profile Review', () => {
+            window.location.href =
+                'profile-review.html?member=' +
+                encodeURIComponent(m.id);
+        })
+    );
+}
     const spouse = roster.find(
         x => x.id === m.spouse_member_id
     );

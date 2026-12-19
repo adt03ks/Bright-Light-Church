@@ -227,6 +227,24 @@ async function manageGivelifyAccess(event) {
 
 byId('givelifyAccessPanel').hidden =
     !givelifyAdminRoles.includes(r.data?.role);
+    // Navigate directly to Financial Access
+// Management when launched from portal.html.
+
+if (
+    !byId('givelifyAccessPanel').hidden &&
+    window.location.hash === '#givelifyAccessPanel'
+) {
+
+    requestAnimationFrame(() => {
+
+        byId('givelifyAccessPanel').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+
+    });
+
+}
     byId('welcome').textContent=`Welcome${m.data?.first_name?', '+m.data.first_name:''}`;
     byId('roleLabel').textContent=r.data?`Assigned role: ${roleNames[r.data.role]||r.data.role}`:'Member account (no staff role)';
     byId('profileHint').textContent=m.data?`View your linked profile: ${m.data.first_name} ${m.data.last_name}`:'Create or request a link to your membership profile';

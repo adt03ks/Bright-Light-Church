@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Activate Your Account | Bright Light Church</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="member-activate.css"></head>
+<body><header><strong>BRIGHT LIGHT CHURCH</strong><div>Secure Membership Activation</div></header><main class="activation-shell">
+<section class="activation-hero"><p class="eyebrow">YOUR CHURCH · YOUR CONNECTION</p><h1>Activate your member account</h1><p>Review your existing information, complete any missing details and choose your personal password.</p></section>
+<p id="activationStatus" role="status" aria-live="polite">Checking your secure invitation…</p>
+<section class="panel" id="activationHelp" hidden><p>Open your invitation email in this browser. If you already have an account or your invitation expired, please contact the church office or use the existing account-linking process.</p><a href="login.html">Member sign in</a> <button type="button" id="retryActivation" class="secondary">Check invitation again</button></section>
+<form id="activationForm" class="panel" hidden>
+<div class="activation-summary"><strong id="activationMemberId"></strong><span id="activationMembershipStatus"></span></div>
+<h2>Personal information</h2><div class="grid">
+<label>Title / honorific<input name="honorific" maxlength="100" autocomplete="honorific-prefix"></label>
+<label>Preferred name<input name="preferred_name" maxlength="100"></label>
+<label>First name<input name="first_name" required maxlength="100" autocomplete="given-name"></label>
+<label>Middle name<input name="middle_name" maxlength="100" autocomplete="additional-name"></label>
+<label>Last name<input name="last_name" required maxlength="100" autocomplete="family-name"></label>
+<label>Birth date (optional)<input name="date_of_birth" type="date" autocomplete="bday"></label>
+<label>Wedding anniversary (if applicable)<input name="anniversary_date" type="date"></label></div>
+<h2>Contact information</h2><div class="grid">
+<label>Verified email<input id="activationEmail" type="email" readonly></label>
+<label>Mobile phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+<label class="activation-check"><input name="mobile_unavailable" type="checkbox"> I do not have a mobile phone</label>
+<label>Home phone<input name="home_phone" type="tel" maxlength="40"></label>
+<label>Street address<input name="street_address" maxlength="500" autocomplete="street-address"></label><label>City<input name="city" maxlength="100" autocomplete="address-level2"></label><label>State<input name="state" maxlength="30" autocomplete="address-level1"></label><label>ZIP / postal code<input name="postal_code" maxlength="30" autocomplete="postal-code"></label></div>
+<h2>Family information</h2><div class="grid"><label>Spouse name (if applicable)<input name="spouse_name_text" maxlength="160"></label><label>Household on file<input id="activationHousehold" readonly></label></div><p>Contact the church office to correct official family relationships, membership status or your sign-in email.</p>
+<h2>Create your password</h2><div class="grid"><label>New password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><label>Confirm password<input name="confirm_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label></div>
+<label class="activation-check"><input id="confirmProfile" type="checkbox" required> I confirm that this is my profile and that the information is accurate to the best of my knowledge.</label>
+<button type="submit" id="completeActivation">Activate My Account</button></form>
+<p><a href="portal.html">Return to My Church Portal</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="member-activate.js"></script></body></html>

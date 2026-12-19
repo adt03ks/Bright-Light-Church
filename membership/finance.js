@@ -13,9 +13,83 @@ function opt(select,value,label){const o=document.createElement('option');o.valu
 function cell(tr,s){const td=document.createElement('td');td.textContent=s;tr.append(td);return td}
 function safeNum(v){return Number(v||0)}
 function showTab(tab){['ledger','statement','hr'].forEach(x=>$(x).hidden=x!==tab);}
+// =========================================
+// RESTRICTED GIVELIFY AUTHORIZATION
+// =========================================
+
+let givelifyCheckVersion = 0;
+
+async function refreshGivelifyAccess() {
+
+    const card = $('givelifyCard');
+
+    if (!card) return;
+
+    const version = ++givelifyCheckVersion;
+
+    // Deny access until authorization succeeds.
+    card.hidden = true;
+
+    if ($('finance').hidden || !user) return;
+
+    try {
+
+        const auth = await db.auth.getUser();
+
+        if (auth.error || !auth.data?.user) return;
+
+        const currentId = auth.data.user.id;
+
+        if (currentId !== user.id) return;
+
+        const [financeAccess, permissionAccess] =
+            await Promise.all([
+
+                db.from('blc_finance_roles')
+                    .select('role')
+                    .eq('auth_user_id', currentId)
+                    .maybeSingle(),
+
+                db.from('blc_staff_permissions')
+                    .select('permission')
+                    .eq('auth_user_id', currentId)
+                    .eq('permission', 'givelify_manage')
+                    .maybeSingle()
+
+            ]);
+
+        if (version !== givelifyCheckVersion) return;
+
+        if (
+            financeAccess.error ||
+            permissionAccess.error ||
+            !financeAccess.data ||
+            !permissionAccess.data
+        ) {
+            return;
+        }
+
+        // Both permissions have been verified.
+        card.hidden = false;
+
+    } catch (error) {
+
+        if (version === givelifyCheckVersion) {
+            card.hidden = true;
+        }
+
+        console.error(
+            'Givelify authorization check failed.',
+            error
+        );
+
+    }
+}
 async function start(){
  const a=await db.auth.getUser(); user=a.data?.user;
- $('signin').hidden=!!user; $('finance').hidden=!user;
+$('signin').hidden = !!user;
+$('finance').hidden = true;
+$('givelifyCard').hidden = true;
  if(!user)return;
  const r=await call(await db.from('blc_finance_roles').select('role').eq('auth_user_id',user.id).maybeSingle());
  if(!r){$('finance').hidden=true;msg('Access denied. Finance role required.');return;}
@@ -30,7 +104,16 @@ async function start(){
  }
  $('date').value=new Date().toISOString().slice(0,10);$('year').value=new Date().getFullYear()-1;
  if(role!=='hr_admin')await loadDonations();if(canHR())await loadEmployees();
- document.querySelector('[data-tab="ledger"]').hidden=role==='hr_admin';showTab(role==='hr_admin'?'hr':'ledger');
+document.querySelector('[data-tab="ledger"]').hidden =
+    role === 'hr_admin';
+
+showTab(role === 'hr_admin' ? 'hr' : 'ledger');
+
+// Reveal Finance Center after successful authorization.
+$('finance').hidden = false;
+
+// Check additional Givelify permission.
+await refreshGivelifyAccess();
 }
 async function loadDonations(){
  const rows=await call(await db.from('blc_contributions').select('id,donor_name,contribution_date,amount,payment_method,voided_at,category_id').order('contribution_date',{ascending:false}).limit(100));
@@ -62,4 +145,12 @@ $('verify').onclick=async()=>{try{const em=employees.find(x=>x.id===$('employmen
  $('verificationPreview').textContent=`BRIGHT LIGHT CHURCH\nEMPLOYMENT / INCOME VERIFICATION — DRAFT\n${new Date().toLocaleDateString()}\n\n${$('recipient').value.trim()||'To whom it may concern'}:\n\nThis letter confirms that ${em.employee_name} is recorded as a ${em.employment_type} serving as ${em.position_title} at Bright Light Church.\nEmployment start: ${displayDate(em.start_date)}\n${em.end_date?'Employment end: '+displayDate(em.end_date)+'\n':''}Current recorded status: ${em.employment_status}\n\nRecorded gross payments (${period}): ${money(gross)} across ${pays.length} pay entries. This amount reflects available church payroll records for the specified dates; it does not establish current annual compensation or future income.\n\nThis draft must be checked against official payroll records and approved by an authorized church representative before being sent to any third party.\n\nAuthorized signature: _____________________\nTitle: _____________________\nContact information: _____________________\nDate: _____________________`;
  msg('Draft prepared. Confirm consent/authorization and payroll completeness before release.');}catch(err){msg(err.message)}};
 $('printVerification').onclick=()=>printDoc('print-verify');
-start().catch(e=>msg(e.message));
+// Recheck Givelify authorization when returning
+// to the Finance Center.
+
+window.addEventListener(
+    'focus',
+    refreshGivelifyAccess
+);
+
+start().catch(e => msg(e.message));

@@ -282,7 +282,7 @@
         )
       );
     }
-
+await renderFinancialAccessCard(db);
     el('staff-section').hidden =
       links.children.length === 0;
 
@@ -311,3 +311,121 @@
       (err.message || 'Please try again.');
   });
 })();
+// ============================================
+// FINANCIAL ACCESS MANAGEMENT PORTAL CARD
+// ============================================
+
+async function renderFinancialAccessCard(supabaseClient) {
+
+    const container =
+        document.getElementById('staff-links');
+
+    if (!container) return;
+
+    // Remove any previous instance.
+    document
+        .getElementById('financial-access-card')
+        ?.remove();
+
+    try {
+
+        // Verify the authenticated user.
+
+        const { data, error } =
+            await supabaseClient.auth.getUser();
+
+        if (error || !data?.user) return;
+
+        const userId = data.user.id;
+
+        // Verify administrative role.
+
+        const roleResult = await supabaseClient
+            .from('blc_staff_roles')
+            .select('role')
+            .eq('auth_user_id', userId)
+            .maybeSingle();
+
+        if (roleResult.error || !roleResult.data) {
+            return;
+        }
+
+        const allowedRoles = [
+            'admin',
+            'super_admin'
+        ];
+
+        if (!allowedRoles.includes(
+            roleResult.data.role
+        )) {
+            return;
+        }
+
+        // Confirm the same user is still signed in.
+
+        const current = await
+            supabaseClient.auth.getUser();
+
+        if (
+            current.error ||
+            current.data?.user?.id !== userId
+        ) return;
+
+        // Prevent duplicate cards.
+
+        document
+            .getElementById('financial-access-card')
+            ?.remove();
+
+        const card = document.createElement('a');
+
+        card.id = 'financial-access-card';
+
+        card.className =
+            'financial-access-card';
+
+        card.href =
+            './staff.html#givelifyAccessPanel';
+
+        const title = document.createElement('strong');
+
+        title.textContent =
+            'Financial Access Management';
+
+        const description =
+            document.createElement('span');
+
+        description.textContent =
+            'Grant, review and revoke individual financial account permissions.';
+
+        const action = document.createElement('span');
+
+        action.className = 'financial-access-action';
+
+        action.textContent =
+            'Manage Financial Access →';
+
+        const restriction =
+            document.createElement('small');
+
+        restriction.textContent =
+            'ADMINISTRATIVE ACCESS ONLY';
+
+        card.append(
+            restriction,
+            title,
+            description,
+            action
+        );
+
+        container.append(card);
+
+    } catch (error) {
+
+        console.error(
+            'Financial access card authorization failed.',
+            error
+        );
+
+    }
+}

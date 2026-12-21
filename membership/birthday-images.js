@@ -123,16 +123,20 @@
 
     }
 
-    function displayDates(dob) {
+    function isAdultForBirthday(dob) {
+        const [year,month,day]=dob.split('-').map(Number);
+        return birthdayForYear(year+18,month,day)<=churchToday();
+    }
 
-        if (!dob) {
+    function displayDates(member) {
+
+        if (!member.birth_month || !member.birth_day) {
 
             return 'No birthday recorded.';
 
         }
 
-        const [, month, day] =
-            dob.split('-').map(Number);
+        const month=Number(member.birth_month), day=Number(member.birth_day);
 
         const today = churchToday();
 
@@ -218,7 +222,7 @@
             name;
 
         byId('birthdayAnnouncementDates').textContent =
-            displayDates(member.date_of_birth);
+            displayDates(member);
 
         byId('birthdayConsentStatus').textContent =
             'Checking publication permission...';
@@ -249,15 +253,10 @@
                 data?.show_publicly &&
                 data?.consent_confirmed_at &&
                 member.membership_status === 'active' &&
-                member.date_of_birth &&
-                !isMinor(
-                    member.date_of_birth,
-                    new Date(
-                        churchToday().getUTCFullYear(),
-                        churchToday().getUTCMonth(),
-                        churchToday().getUTCDate()
-                    )
-                )
+                member.birth_month && member.birth_day &&
+                (member.date_of_birth
+                  ? isAdultForBirthday(member.date_of_birth)
+                  : member.birthday_adult_verified === true)
             );
 
             byId('birthdayConsentStatus').textContent =

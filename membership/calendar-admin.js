@@ -1542,11 +1542,12 @@
     const filter = $('birthday-filter').value;
     const needle = $('member-search').value.trim().toLowerCase();
     const today = chicagoToday();
-    const eligible = m => (ageAt(m.date_of_birth,today) ?? -1) >= 18 && m.membership_status === 'active';
+    const hasBirthday = m => !!m.birth_month && !!m.birth_day;
+    const eligible = m => hasBirthday(m) && m.membership_status === 'active' && (m.date_of_birth ? (ageAt(m.date_of_birth,today) ?? -1) >= 18 : m.birthday_adult_verified === true);
     const permitted = m => eligible(m) && consents.get(m.id)?.show_publicly === true && !!consents.get(m.id)?.consent_confirmed_at;
     const upcoming = m => {
-      if (!m.date_of_birth) return '9999-12-31';
-      const [,month,day] = m.date_of_birth.split('-').map(Number);
+      if (!hasBirthday(m)) return '9999-12-31';
+      const month=Number(m.birth_month),day=Number(m.birth_day);
       let y = Number(today.slice(0,4));
       const date = year => new Date(Date.UTC(year,month-1,Math.min(day,new Date(Date.UTC(year,month,0)).getUTCDate()))).toISOString().slice(0,10);
       const thisYear=date(y); return thisYear < today ? date(y+1) : thisYear;
@@ -1564,8 +1565,8 @@
       const mediaReady=approved && choice===true;
       const privateImage=/^birthdays\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(consent?.image_path||'');
       const row=el('div','member-row'),details=el('div'),actions=el('div','row-actions');
-      details.append(el('strong','',nameOf(member)),el('p','',`Next birthday: ${member.date_of_birth?dateLabel(upcoming(member)):'Not entered'} · ${member.membership_status}`));
-      const status=!eligible(member)?'Private · ineligible':choice===false?'Member declined':choice!==true?(approved?'Legacy name-only approval':'Awaiting member consent'):!approved?'Consent recorded · display paused':privateImage?'Image on file':consent?.image_path?'Legacy image · replace securely':'Image needed';
+      details.append(el('strong','',nameOf(member)),el('p','',`Next birthday: ${hasBirthday(member)?dateLabel(upcoming(member)):'Not entered'} · ${member.membership_status}${member.date_of_birth&&hasBirthday(member)?' · Turning '+(Number(upcoming(member).slice(0,4))-Number(member.date_of_birth.slice(0,4))):' · Birth year not recorded'}`));
+      const status=!eligible(member)?(hasBirthday(member)&&!member.date_of_birth?'Private · adult verification needed':'Private · ineligible'):choice===false?'Member declined':choice!==true?(approved?'Legacy name-only approval':'Awaiting member consent'):!approved?'Consent recorded · display paused':privateImage?'Image on file':consent?.image_path?'Legacy image · replace securely':'Image needed';
       actions.append(el('span','pill'+(mediaReady?'':' draft'),status));
       if(mediaReady){const link=el('a','btn secondary small',privateImage?'Preview or replace image':'Upload birthday image');link.href='admin.html?member='+encodeURIComponent(member.id);actions.append(link);}
       // Staff may pause publication or resume a member's explicit Yes.
@@ -1573,6 +1574,15 @@
       if(approved || (eligible(member)&&choice===true)){
         const toggle=el('button','btn secondary small',approved?'Pause public display':'Resume public display');
         toggle.type='button';toggle.addEventListener('click',()=>changeConsent(member,approved,toggle));actions.append(toggle);
+      }
+      if(hasBirthday(member) && !member.date_of_birth && member.membership_status==='active'){
+        const verified=member.birthday_adult_verified===true;
+        const verify=el('button','btn secondary small',verified?'Withdraw adult verification':'Confirm adult eligibility');
+        verify.type='button';verify.addEventListener('click',async()=>{
+          if(!window.confirm(verified?'Withdraw the adult eligibility confirmation? Public birthday publication will stop.':'Confirm only after church administration has verified that this member is at least 18. This does NOT grant media consent.'))return;
+          verify.disabled=true;
+          try{const changed=unwrap(await db.from('blc_members').update({birthday_adult_verified:!verified}).eq('id',member.id).is('date_of_birth',null).eq('birth_month',member.birth_month).eq('birth_day',member.birth_day).eq('birthday_adult_verified',verified).select('id').maybeSingle());if(!changed)throw Error('Member changed or permission denied. Reload and review.');await Promise.all([loadMembers(),loadPublicBirthdays()]);notice(verified?'Adult verification withdrawn.':'Adult eligibility confirmed; member consent is still required.');}catch(e){notice(e.message,true);verify.disabled=false;}
+        });actions.append(verify);
       }
       row.append(details,actions);target.append(row);
     }
@@ -1592,7 +1602,7 @@
 
           'blc_members',
 
-          'id,first_name,last_name,honorific,preferred_name,date_of_birth,membership_status',
+          'id,first_name,last_name,honorific,preferred_name,date_of_birth,birth_month,birth_day,birthday_adult_verified,membership_status',
 
           'last_name'
 

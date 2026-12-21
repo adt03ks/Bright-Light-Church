@@ -18,7 +18,7 @@
    form.querySelector('[value="yes"]').disabled=p.eligible!==true;
    if(p.eligible!==true&&form.elements.birthday_media_consent.value==='yes')form.elements.birthday_media_consent.value='';
    form.hidden=false;
-   msg(p.eligible!==true?'Public publication requires an active adult profile with a birthdate. You can still decline publication.':p.choice===null?'Choose your birthday media preference.':p.show_publicly?'Your current preference permits public publication.':'Your birthday is not enabled for public publication.');
+   msg(p.eligible!==true?'Public publication requires a recorded birthday and confirmed adult eligibility. A birth year is not required if staff confirm adult eligibility. You can still decline publication.':p.choice===null?'Choose your birthday media preference.':p.show_publicly?'Your current preference permits public publication.':'Your birthday is not enabled for public publication.');
  }
  form.addEventListener('submit',async ev=>{
    ev.preventDefault();if(busy||!owner)return;

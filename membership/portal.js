@@ -495,6 +495,76 @@
 
     }
 
+
+    // ============================================
+    // BOARD MEMBER RESOURCE CENTER
+    // ============================================
+
+    try {
+
+      const {
+        data: boardSecurity,
+        error: boardError
+      } = await db.rpc(
+        'blc_board_security_status'
+      );
+
+      const boardRoles = [
+        'super_admin',
+        'board_admin',
+        'board_chairman',
+        'board_secretary',
+        'board_member'
+      ];
+
+      if (boardError) {
+
+        console.warn(
+          'Board authorization unavailable:',
+          boardError.message
+        );
+
+      } else if (
+
+        boardSecurity?.authorized === true &&
+
+        boardRoles.includes(
+          boardSecurity.board_role
+        )
+
+      ) {
+
+        const boardCard = makeCard(
+
+          'Board Member Resource Center',
+
+          'Access official church documents, board meeting minutes, governance policies, and confidential leadership resources. Additional security verification is required.',
+
+          '/board/index.html',
+
+          '⚖'
+
+        );
+
+        boardCard.id = 'board-resource-card';
+
+        boardCard.classList.add(
+          'board-resource-card'
+        );
+
+        links.append(boardCard);
+
+      }
+
+    } catch (err) {
+
+      console.warn(
+        'Board authorization check failed.'
+      );
+
+    }
+
+    
     // ============================================
     // CONFIRM AUTHENTICATED SESSION
     // ============================================

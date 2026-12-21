@@ -165,60 +165,337 @@ function fillChoices() {
 
 }
 
+/* =========================================
+   MEMBERSHIP DIRECTORY NAVIGATION
+========================================= */
+
+let selectedMemberLetter = 'All';
+
+const memberAlphabet = [
+    'All',
+    ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    '#'
+];
+
+const memberNameCollator = new Intl.Collator(
+    'en-US',
+    {
+        sensitivity: 'base',
+        numeric: true
+    }
+);
+
+function getMemberLetter(member) {
+
+    const letter = String(member.last_name || '')
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .charAt(0)
+        .toUpperCase();
+
+    return /^[A-Z]$/.test(letter) ? letter : '#';
+
+}
+
+
+/* RETURN TO MEMBER SEARCH */
+
+function returnToMemberSearch() {
+
+    const search = byId('search');
+
+    const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    search.scrollIntoView({
+        behavior: reduceMotion ? 'instant' : 'smooth',
+        block: 'center'
+    });
+
+    search.focus({
+        preventScroll: true
+    });
+
+}
+
+
+/* CREATE DIRECTORY NAVIGATION */
+
+function initializeMemberNavigation() {
+
+    if (!byId('memberAlphabetNav')) {
+
+        const nav = document.createElement('nav');
+
+        nav.id = 'memberAlphabetNav';
+
+        nav.setAttribute(
+            'aria-label',
+            'Browse members alphabetically by last name'
+        );
+
+        for (const letter of memberAlphabet) {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.textContent = letter;
+            button.dataset.letter = letter;
+
+            button.setAttribute(
+                'aria-pressed',
+                String(letter === selectedMemberLetter)
+            );
+
+            button.setAttribute(
+                'aria-label',
+                letter === 'All'
+                    ? 'Show all members'
+                    : letter === '#'
+                        ? 'Show other last names'
+                        : `Show last names beginning with ${letter}`
+            );
+
+            button.addEventListener('click', () => {
+
+                selectedMemberLetter = letter;
+
+                renderMembers();
+
+            });
+
+            nav.append(button);
+
+        }
+
+        byId('resultsNote').before(nav);
+
+    }
+
+
+    /* ALWAYS-VISIBLE BACK TO TOP BUTTON */
+
+    if (!byId('memberBackToTop')) {
+
+        const backButton = document.createElement('button');
+
+        backButton.type = 'button';
+
+        backButton.id = 'memberBackToTop';
+
+        backButton.textContent = '↑ Back to Top';
+
+        backButton.title = 'Return to member search';
+
+        backButton.addEventListener(
+            'click',
+            returnToMemberSearch
+        );
+
+        byId('dashboard').append(backButton);
+
+    }
+
+
+    /* HIGHLIGHT SELECTED LETTER */
+
+    byId('memberAlphabetNav')
+        .querySelectorAll('button')
+        .forEach(button => {
+
+            button.setAttribute(
+                'aria-pressed',
+                String(
+                    button.dataset.letter ===
+                    selectedMemberLetter
+                )
+            );
+
+        });
+
+}
+
+
+/* =========================================
+   RENDER ALPHABETICAL MEMBERSHIP DIRECTORY
+========================================= */
+
 function renderMembers() {
 
-    const search =
-        byId('search').value.trim().toLowerCase();
+    initializeMemberNavigation();
 
-    const status = byId('filter').value;
+    const search = byId('search')
+        .value.trim().toLowerCase();
 
-    const filtered = roster.filter(m =>
+    const statusFilter = byId('filter').value;
 
-        (
-            status === 'all' ||
-            m.membership_status === status
-        ) &&
 
-        [
-            m.first_name,
-            m.last_name,
-            m.email,
-            m.phone
-        ].join(' ').toLowerCase().includes(search)
+    /* APPLY SEARCH AND FILTERS */
 
-    );
+    const filtered = roster.filter(member => {
+
+        const matchesStatus =
+            statusFilter === 'all' ||
+            member.membership_status === statusFilter;
+
+        const matchesSearch = [
+            member.first_name,
+            member.last_name,
+            member.preferred_name,
+            member.honorific,
+            member.email,
+            member.phone
+        ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(search);
+
+        const matchesLetter =
+            selectedMemberLetter === 'All' ||
+            getMemberLetter(member) ===
+            selectedMemberLetter;
+
+        return (
+            matchesStatus &&
+            matchesSearch &&
+            matchesLetter
+        );
+
+    });
+
+
+    /* SORT BY LAST NAME, THEN FIRST NAME */
+
+    filtered.sort((a, b) => {
+
+        const groupOrder =
+            memberAlphabet.indexOf(getMemberLetter(a)) -
+            memberAlphabet.indexOf(getMemberLetter(b));
+
+        return groupOrder ||
+
+            memberNameCollator.compare(
+                String(a.last_name || '').trim(),
+                String(b.last_name || '').trim()
+            ) ||
+
+            memberNameCollator.compare(
+                String(a.first_name || '').trim(),
+                String(b.first_name || '').trim()
+            ) ||
+
+            memberNameCollator.compare(
+                String(a.member_number || ''),
+                String(b.member_number || '')
+            );
+
+    });
+
 
     byId('resultsNote').textContent =
-        `Showing ${filtered.length} of ${roster.length} loaded profiles.`;
+        `Showing ${filtered.length} of ` +
+        `${roster.length} loaded profiles.`;
 
     const tbody = byId('memberRows');
 
     tbody.replaceChildren();
 
+
+    /* EMPTY SEARCH RESULTS */
+
+    if (!filtered.length) {
+
+        const row = document.createElement('tr');
+
+        const cell = document.createElement('td');
+
+        cell.colSpan = 4;
+
+        cell.textContent =
+            'No members match your current search or filters.';
+
+        row.append(cell);
+
+        tbody.append(row);
+
+        return;
+
+    }
+
+
+    let previousLetter = null;
+
+
     for (const m of filtered) {
 
+        const currentLetter = getMemberLetter(m);
+
+
+        /* ALPHABETICAL SECTION HEADINGS */
+
+        if (currentLetter !== previousLetter) {
+
+            const headingRow =
+                document.createElement('tr');
+
+            headingRow.className =
+                'member-letter-heading';
+
+            const headingCell =
+                document.createElement('td');
+
+            headingCell.colSpan = 4;
+
+            headingCell.textContent = currentLetter;
+
+            headingRow.append(headingCell);
+
+            tbody.append(headingRow);
+
+            previousLetter = currentLetter;
+
+        }
+
+
+        /* MEMBER RECORD */
+
         const tr = document.createElement('tr');
+
         const name = document.createElement('td');
 
         name.append(
             linkButton(
-                `${displayName(m)} (BLC-${String(m.member_number).padStart(6, '0')})`,
+                `${displayName(m)} ` +
+                `(BLC-${String(m.member_number)
+                    .padStart(6, '0')})`,
                 () => openCard(m.id)
             )
         );
 
         appendMinorBadge(name, m.date_of_birth);
 
+
+        /* CONTACT INFORMATION */
+
         const contact = document.createElement('td');
 
-        contact.textContent =
-            [m.email, m.phone]
-                .filter(Boolean)
-                .join(' • ');
+        contact.textContent = [
+            m.email,
+            m.phone
+        ].filter(Boolean).join(' • ');
+
+
+        /* MEMBERSHIP STATUS */
 
         const status = document.createElement('td');
 
         status.textContent = m.membership_status;
+
+
+        /* EXISTING ADMINISTRATIVE ACTIONS */
 
         const action = document.createElement('td');
 
@@ -242,7 +519,9 @@ function renderMembers() {
                 opt === m.membership_status;
 
             select.add(option);
+
         }
+
 
         select.addEventListener('change', async () => {
 
@@ -256,16 +535,24 @@ function renderMembers() {
                 .eq('id', m.id);
 
             if (error) {
+
                 notify(error.message, true);
+
             } else {
+
                 notify('Member status updated.');
+
             }
 
             await loadMembers();
 
         });
 
+
         action.append(select);
+
+
+        /* ACCOUNT LINKING STATUS */
 
         const account = document.createElement('p');
 
@@ -274,6 +561,9 @@ function renderMembers() {
             : 'Account unlinked';
 
         action.append(account);
+
+
+        /* PRESERVE ACCOUNT ACTIVATION */
 
         if (canInviteMembers && !m.auth_user_id) {
 
@@ -293,12 +583,19 @@ function renderMembers() {
 
         }
 
-        tr.append(name, contact, status, action);
+
+        tr.append(
+            name,
+            contact,
+            status,
+            action
+        );
+
         tbody.append(tr);
 
     }
-}
 
+}
 function openCard(id) {
 
     const m = roster.find(x => x.id === id);
@@ -726,6 +1023,8 @@ byId('closeCard').addEventListener('click', () => {
     selectedId = null;
 
     byId('profileCard').classList.add('hidden');
+
+    returnToMemberSearch();
 
 });
 

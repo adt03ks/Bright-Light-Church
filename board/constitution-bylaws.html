@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Constitution &amp; Bylaws Center | Bright Light Church</title>
+<link rel="stylesheet" href="./board.css">
+<link rel="stylesheet" href="./documents.css?v=3d4">
+</head>
+<body data-governance-center="constitution_bylaws">
+<section id="board-gate" class="gate" aria-live="polite">
+  <p class="kicker">BRIGHT LIGHT CHURCH · EST. 1937</p>
+  <h1>Board Member Access</h1>
+  <p id="gate-message">Verifying your church account…</p>
+  <a id="board-login" class="button" href="/membership/login.html" hidden>Go to church sign in</a>
+  <p><a href="./index.html">Return to Board Resource Center</a></p>
+  <noscript>JavaScript is required to verify access.</noscript>
+</section>
+<div id="board-content" hidden>
+  <nav class="board-bar" aria-label="Board navigation"><div class="wrap"><a href="./documents.html">← Governance Document Center</a><span id="board-role"></span><button id="board-signout" type="button">Sign out</button></div></nav>
+  <header class="hero-board"><div class="wrap"><div class="kicker">BRIGHT LIGHT CHURCH · GOVERNANCE &amp; STEWARDSHIP</div><h1>Constitution &amp; Bylaws Center</h1><p>Preserve our spiritual foundation, governing authority and formally documented amendments for future generations.</p><p class="secure-label">Private records · MFA protected · Version history</p></div></header>
+  <main class="wrap content">
+    <div class="note">Uploaded files are preserved as separate revisions. A validated file is not a formally adopted document. Approval and current-version designation are not yet enabled.</div>
+    <h2>Foundational governing documents</h2>
+    <div id="category-cards" class="gov-cards" aria-label="Constitution and bylaws records"></div>
+    <p id="workspace-status" class="status" role="status" aria-live="polite"></p>
+    <section id="workspace" class="panel-board" hidden>
+      <div class="section-head"><div><p class="kicker">Document archive</p><h2 id="category-title"></h2><p id="category-description" class="muted"></p></div><button id="new-document" type="button" hidden>＋ Upload document</button></div>
+      <div id="legacy-links" class="legacy-links"></div>
+      <section id="upload-panel" class="upload-panel" hidden>
+        <div class="section-head"><div><p class="kicker">Authorized upload</p><h3 id="upload-title">Register a document</h3></div><button type="button" id="close-upload" class="secondary">Close</button></div>
+        <form id="upload-form">
+          <p class="muted">Use an existing document's “Add revision” button for new versions. A new document requires its own permanent ID.</p>
+          <div class="fields">
+            <label class="field">Document ID<input id="document-code" required maxlength="80" placeholder="BLC-GOV-001"></label>
+            <label class="field">Version label<input id="version-label" required maxlength="100" placeholder="1.1 — Review Copy"></label>
+            <label class="field wide">Document title<input id="document-title" required maxlength="200" placeholder="Bright Light Church Constitution"></label>
+            <label class="field wide">Visibility<select id="visibility"><option value="board">Authorized board members</option><option value="admin_only">Super Administrator and Pastor only</option></select></label>
+            <label class="field wide">Select PDF<input id="pdf-file" type="file" accept="application/pdf,.pdf" required><span class="muted">Unencrypted PDF, maximum 20 MiB. Use non-sensitive test files until security testing is complete.</span></label>
+            <label class="field wide">Revision notes<textarea id="revision-notes" maxlength="5000" rows="3" placeholder="What changed in this revision?"></textarea></label>
+          </div>
+          <div class="actions"><button id="upload-submit" type="submit">Upload &amp; preserve document</button></div>
+        </form>
+        <p id="upload-status" role="status" aria-live="polite" class="status"></p>
+      </section>
+      <div class="toolbar"><label class="field">Search title or document ID<input id="search" type="search" maxlength="160" placeholder="Search this category"></label><button id="refresh" class="secondary" type="button">Refresh records</button></div>
+      <p id="archive-status" role="status" aria-live="polite" class="status"></p>
+      <div id="document-list"></div>
+      <div class="actions"><button id="previous-page" type="button" class="secondary" hidden>Previous</button><button id="next-page" type="button" class="secondary" hidden>Next</button></div>
+    </section>
+  </main>
+  <footer class="board-footer"><div class="wrap">Bright Light Missionary Baptist Church · Authorized governance records</div></footer>
+</div>
+<script type="module" src="./documents.js?v=3d5"></script>
+</body>
+</html>

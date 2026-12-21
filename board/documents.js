@@ -5,6 +5,11 @@ const $ = id => document.getElementById(id);
 const gate = $('board-gate'), content = $('board-content');
 const BUCKET = 'blc-board-documents', MAX = 20971520, PAGE = 30, HISTORY_PAGE = 40;
 const ROLES = {super_admin:'Super Administrator',board_admin:'Pastor · Primary Board Administrator',board_secretary:'Board Secretary',board_chairman:'Board Chairman',board_member:'Board Director'};
+const dedicated = document.body.dataset.governanceCenter === 'constitution_bylaws';
+const FOUNDATIONS = [
+  {code:'BLC-GOV-001',title:'Bright Light Church Constitution',symbol:'§',description:'Spiritual identity, mission, faith and foundational authority.'},
+  {code:'BLC-GOV-002',title:'Bright Light Church Governing Bylaws',symbol:'⚖',description:'Leadership, elections, financial stewardship and governance procedures.'}
+];
 const SYMBOLS = {tax_exemption:'⚖',constitution_bylaws:'§',meeting_minutes:'▤',financial_oversight:'＄',church_policies:'◇',official_documents:'▣',compliance:'▦',strategic_planning:'◎'};
 let db, mfa, uid = null, role = null, unlocked = false, epoch = 0;
 let categories = [], permissions = new Map(), activeCategory = null, existing = null, page = 0, busy = false, listRun = 0;
@@ -49,12 +54,29 @@ async function canUpload(category,visibility='board'){
 function date(v){try{return new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v));}catch{return 'Date unavailable';}}
 function showCards(){
   const grid=$('category-cards');grid.replaceChildren();
+  if(dedicated){
+    if(!categories.some(c=>c.category_code==='constitution_bylaws'))return;
+    for(const f of FOUNDATIONS){
+      const card=node('article',null,'gov-card');
+      const symbol=node('span',f.symbol,'gov-symbol');symbol.setAttribute('aria-hidden','true');
+      card.append(symbol,node('h3',f.title),node('p',f.code),node('p',f.description));
+      const actions=node('div',null,'actions');
+      actions.append(button('View record and history',()=>openFoundation(f,false)));
+      if(permissions.get('constitution_bylaws'))actions.append(button('＋ Upload or add revision',()=>openFoundation(f,true)));
+      card.append(actions);grid.append(card);
+    }
+    const all=node('article',null,'gov-card');all.append(node('h3','Amendments and adoption records'),node('p','Browse all governing-document records, including related resolutions and signed copies.'));
+    const actions=node('div',null,'actions');actions.append(button('Browse all records',()=>openCategory('constitution_bylaws')));
+    if(permissions.get('constitution_bylaws'))actions.append(button('＋ Register supporting document',()=>openCategory('constitution_bylaws',true)));
+    all.append(actions);grid.append(all);return;
+  }
   for(const c of categories){
     const card=node('article',null,'gov-card'), symbol=node('span',SYMBOLS[c.category_code]||'◇','gov-symbol');symbol.setAttribute('aria-hidden','true');
     card.append(symbol,node('h3',c.category_name),node('p',c.description));
     const actions=node('div',null,'actions');
     if(permissions.get(c.category_code))actions.append(button('＋ Upload document',()=>openCategory(c.category_code,true)));
     actions.append(button('Version history',()=>openCategory(c.category_code)),button('View records',()=>openCategory(c.category_code)));
+    if(c.category_code==='constitution_bylaws'){const a=node('a','Open Constitution & Bylaws Center →');a.href='./constitution-bylaws.html';a.style.color='#e7c992';actions.append(a);}
     card.append(actions);grid.append(card);
   }
 }
@@ -73,6 +95,20 @@ async function openCategory(code, upload=false){
     if(upload&&allowed&&unlocked&&activeCategory?.category_code===code)await showUpload(null);
     $('workspace').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){if(unlocked)say('workspace-status','Could not open category: '+(e.message||'Try again.'),true);}
+}
+async function openFoundation(f, upload){
+  if(busy)return;
+  try{
+    await openCategory('constitution_bylaws');
+    if(!unlocked||activeCategory?.category_code!=='constitution_bylaws')return;
+    const run=epoch;
+    $('search').value=f.code;page=0;await loadDocuments();assertCurrent(run);
+    if(!upload)return;
+    const doc=requireData(await db.from('blc_board_documents').select('id,document_code,title,visibility,category_code').eq('document_code',f.code).maybeSingle());assertCurrent(run);
+    if(doc&&doc.category_code!=='constitution_bylaws')throw Error('This document ID is registered in another category. Contact the administrator.');
+    await showUpload(doc||null);assertCurrent(run);
+    if(!doc&&!$('upload-panel').hidden){$('document-code').value=f.code;$('document-title').value=f.title;$('version-label').value='1.1 — Review Copy';$('document-code').readOnly=true;$('document-title').readOnly=true;}
+  }catch(e){if(unlocked)say('archive-status',e.message||'Unable to open governing document.',true);}
 }
 async function showUpload(doc){
   if(!activeCategory||busy)return;
@@ -184,7 +220,7 @@ async function init(){
     $('search').onchange=$('refresh').onclick;
     $('previous-page').onclick=()=>{if(!busy&&page>0){page--;authorized().then(loadDocuments).catch(()=>{});}};$('next-page').onclick=()=>{if(!busy){page++;authorized().then(loadDocuments).catch(()=>{});}};
     window.addEventListener('focus',()=>{if(unlocked)verify().catch(()=>lock('Board access could not be reverified.',true));});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-    const query=new URLSearchParams(location.search),category=query.get('category');if(categories.some(c=>c.category_code===category))await openCategory(category,query.get('action')==='upload');
+    const query=new URLSearchParams(location.search),category=dedicated?'constitution_bylaws':query.get('category');if(categories.some(c=>c.category_code===category))await openCategory(category,!dedicated&&query.get('action')==='upload');
   }catch(e){lock(e.message||'Governance document center could not be initialized.');}
 }
 init();

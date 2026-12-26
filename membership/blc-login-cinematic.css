@@ -1,0 +1,105 @@
+/* Bright Light Church · Sign-in page only. Load AFTER portal.css. */
+body.blc-cinematic-login {
+  --blc-navy: #0b1b2b;
+  --blc-gold: #e4c48b;
+  --blc-ivory: #fff9ee;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #0b1b2b;
+  color: var(--blc-ivory);
+  font-family: Manrope, Arial, sans-serif;
+  line-height: 1.55;
+}
+.blc-cinematic-login *, .blc-cinematic-login *::before, .blc-cinematic-login *::after { box-sizing: border-box; }
+.blc-cinematic-login [hidden] { display: none !important; }
+.blc-cinematic-login .masthead { position: relative; inset: auto; background: #fcf8ef; color: #0b1b2b; border-bottom: 2px solid #c8a46a; box-shadow: none; }
+.blc-cinematic-login .masthead-inner { width: 100%; max-width: 1500px; margin: auto; padding: 20px clamp(18px,5vw,72px); display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.blc-cinematic-login .wordmark { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: #0b1b2b; }
+.blc-cinematic-login .wordmark strong, .blc-cinematic-login .wordmark small { display: block; }
+.blc-cinematic-login .wordmark strong { font-size: .9rem; letter-spacing: .08em; font-weight: 800; }
+.blc-cinematic-login .wordmark small { font-size: .64rem; letter-spacing: .055em; color: #465568; }
+.blc-cinematic-login .logo-icon { color: #8a652d; background: transparent; font-size: 2rem; line-height: 1; }
+.blc-cinematic-login .masthead nav { display: flex; gap: 24px; align-items: center; }
+.blc-cinematic-login .masthead nav a { color: #0b1b2b; font-size: .86rem; font-weight: 700; text-decoration: none; }
+.blc-cinematic-login .masthead nav a:hover { text-decoration: underline; }
+.blc-cinematic-login .blc-login-experience {
+  position: relative; isolation: isolate; flex: 1; width: 100%; max-width: none; margin: 0;
+  min-height: 740px; padding: clamp(40px,6vw,88px) clamp(24px,7vw,120px);
+  display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); align-items: center;
+  gap: clamp(36px,7vw,110px); overflow: hidden;
+  background-color: #0b1b2b;
+  /* Existing homepage worship artwork; if unavailable, gradients supply the full background. */
+  /* Put the photo above the opaque fallback gradient. */
+  background-image: linear-gradient(90deg,rgba(6,17,31,.82),rgba(8,22,39,.68) 54%,rgba(6,16,29,.88)), url('../assets/images/hero-worship.png'), radial-gradient(ellipse at 18% 8%,#8a6639 0%,#152e44 45%,#081322 85%);
+  background-size: cover; background-position: center;
+}
+.blc-login-experience::before { content: ''; position: absolute; inset: -22%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 29% 21%,rgba(239,190,109,.25),transparent 47%); animation: blc-ambient 16s ease-in-out infinite alternate; }
+.blc-login-experience::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(120deg,transparent 40%,rgba(233,190,119,.035) 50%,transparent 61%); }
+.blc-login-intro { width: 100%; max-width: 690px; justify-self: end; animation: blc-arrive .65s ease-out both; }
+.blc-cinematic-login .blc-login-eyebrow { margin: 0 0 17px; color: var(--blc-gold); font-size: .72rem; font-weight: 800; line-height: 1.6; letter-spacing: .17em; text-transform: uppercase; }
+.blc-light-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: #f4d9a6; box-shadow: 0 0 16px #efc77f; }
+.blc-cinematic-login .blc-login-intro h1 { margin: 0 0 15px; color: var(--blc-ivory); font: 400 clamp(3.6rem,6.7vw,6.5rem)/1.04 Georgia, 'Times New Roman',serif; letter-spacing: -.055em; }
+.blc-login-intro h1 em { color: var(--blc-gold); font-weight: 400; }
+.blc-cinematic-login .blc-login-tagline { margin: 0 0 18px; color: #f2d7a7; font: italic clamp(1.3rem,2.2vw,1.8rem)/1.35 Georgia,serif; }
+.blc-cinematic-login .blc-login-description { max-width: 520px; color: #e1e5eb; margin: 0 0 26px; font-size: 1rem; line-height: 1.8; }
+.blc-feature-grid { display: grid; gap: 10px; max-width: 510px; }
+.blc-feature-grid > div { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid rgba(228,196,139,.24); border-radius: 10px; background: rgba(6,19,34,.44); }
+.blc-feature-icon { flex: 0 0 35px; height: 35px; display: grid; place-items: center; border-radius: 8px; background: rgba(228,196,139,.10); color: #f0d29c; font-size: 1.3rem; }
+.blc-feature-grid strong, .blc-feature-grid small { display: block; }
+.blc-feature-grid strong { color: #fff7eb; font-size: .88rem; font-weight: 800; }
+.blc-feature-grid small { color: #d4dce7; font-size: .75rem; }
+.blc-cinematic-login .blc-login-intro blockquote { margin: 27px 0 0; padding: 0 0 0 16px; border: 0; border-left: 2px solid #c8a46a; background: transparent; color: #f6e5c7; font: italic 1.04rem/1.6 Georgia,serif; }
+.blc-login-intro cite { display: block; margin-top: 7px; font: 700 .66rem/1.5 Manrope,Arial,sans-serif; letter-spacing: .13em; color: var(--blc-gold); }
+.blc-login-card { width: 100%; min-width: 0; max-width: 510px; justify-self: start; margin: 0; padding: clamp(25px,3.6vw,46px); background: linear-gradient(145deg,rgba(24,43,62,.96),rgba(7,20,34,.96)); border: 1px solid rgba(228,196,139,.68); border-radius: 22px; box-shadow: 0 28px 72px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.09); backdrop-filter: blur(14px); animation: blc-arrive .75s .1s ease-out both; }
+.blc-cinematic-login .blc-login-card .panel { display: block; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: var(--blc-ivory); }
+.blc-cinematic-login .blc-login-card h2 { margin: 0 0 8px; color: #fff9ef; font: 400 clamp(1.9rem,3vw,2.55rem)/1.15 Georgia,serif; letter-spacing: -.025em; }
+.blc-cinematic-login .blc-card-description { margin: 0 0 25px; font-size: .9rem; line-height: 1.7; color: #d7e0eb; }
+.blc-cinematic-login .blc-login-card .stack { display: flex; flex-direction: column; gap: 17px; margin: 0; }
+.blc-cinematic-login .blc-login-card .field { display: flex; flex-direction: column; gap: 7px; margin: 0; min-width: 0; }
+.blc-cinematic-login .blc-login-card label { color: #f3efe8; font-size: .85rem; font-weight: 700; }
+.blc-cinematic-login .blc-login-card input { display: block; width: 100%; min-width: 0; min-height: 54px; margin: 0; padding: 13px 14px; background: #14263a; border: 1px solid #61738a; border-radius: 9px; color: #fff9ef; font: 500 16px/1.4 Manrope,Arial,sans-serif; color-scheme: dark; }
+.blc-login-card input::placeholder { color: #b2bdca; opacity: 1; }
+.blc-cinematic-login .blc-login-card .buttons { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin: 2px 0 0; }
+.blc-cinematic-login .blc-login-card .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin: 0; padding: 12px 15px; border-radius: 9px; font: 800 .9rem/1.45 Manrope,Arial,sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: filter .2s, background-color .2s, box-shadow .2s; }
+.blc-cinematic-login .blc-login-card .btn.gold { border: 1px solid #f1d6a4; color: #0b1b2b; background: linear-gradient(115deg,#f4d9a7,#c8a269); box-shadow: 0 7px 24px rgba(228,196,139,.10); }
+.blc-cinematic-login .blc-login-card .btn.gold:hover:not(:disabled) { filter: brightness(1.09); box-shadow: 0 7px 26px rgba(228,196,139,.23); }
+.blc-cinematic-login .blc-login-card .btn.outline { border: 1px solid #bfa375; background: transparent; color: #f0d6a9; }
+.blc-cinematic-login .blc-login-card .btn.outline:hover:not(:disabled) { background: rgba(228,196,139,.1); }
+.blc-cinematic-login .blc-login-card .btn:disabled { opacity: .65; cursor: not-allowed; }
+.blc-cinematic-login .blc-login-card .small-copy { color: #c8d1de; font-size: .78rem; line-height: 1.6; }
+.blc-cinematic-login .blc-login-card .blc-reset-link { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; }
+.blc-cinematic-login .blc-login-card #show-reset { width: auto; min-height: 44px; padding: 7px 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; font-size: .79rem; }
+.blc-new-member { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(228,196,139,.26); }
+.blc-new-member p { margin: 0 0 10px; color: #dce3ed; font-size: .8rem; text-align: center; }
+.blc-cinematic-login .blc-login-card #message { margin: 18px 0 0; padding: 13px 14px; border: 1px solid #a5b8cc; background: #1b3148; color: #fff9ee; border-radius: 9px; overflow-wrap: anywhere; }
+.blc-cinematic-login .blc-login-card #message.error { border-color: #efaaa0; background: #422833; color: #ffe0dc; }
+.blc-cinematic-login .blc-login-card .blc-access-note { margin: 23px 0 0; padding-top: 17px; border-top: 1px solid rgba(228,196,139,.23); font-size: .72rem; }
+.blc-cinematic-login .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 18px clamp(20px,5vw,70px); margin: 0; background: #071322; border-top: 1px solid rgba(228,196,139,.3); color: #c5cdd8; font-size: .73rem; }
+.blc-cinematic-login .footer span:last-child { color: #e5c58f; }
+.blc-cinematic-login :is(a,button,input):focus-visible { outline: 3px solid #f4d8a1; outline-offset: 3px; }
+.blc-cinematic-login .masthead a:focus-visible { outline-color: #805d27; }
+@keyframes blc-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes blc-ambient { from { transform: translateX(-3%); } to { transform: translateX(5%); } }
+@media (max-width: 900px) {
+  .blc-cinematic-login .blc-login-experience { grid-template-columns: minmax(0,1fr); padding: 42px 22px; gap: 30px; min-height: 0; }
+  .blc-login-intro,.blc-login-card { justify-self: center; }
+  .blc-login-intro { text-align: center; max-width: 550px; }
+  .blc-cinematic-login .blc-login-intro h1 { font-size: clamp(3.1rem,10vw,4.8rem); }
+  .blc-cinematic-login .blc-login-description { margin-inline: auto; }
+  .blc-feature-grid { display: none; }
+  .blc-cinematic-login .blc-login-intro blockquote { display: none; }
+  .blc-cinematic-login .blc-login-tagline br { display: none; }
+  .blc-cinematic-login .footer { justify-content: center; text-align: center; }
+}
+@media (max-width: 420px) {
+  .blc-cinematic-login .masthead-inner { padding: 15px 18px; gap: 12px; }
+  .blc-cinematic-login .masthead nav { gap: 18px; }
+  .blc-cinematic-login .blc-login-experience { padding: 30px 14px; }
+  .blc-login-card { padding: 25px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blc-login-experience::before,.blc-login-intro,.blc-login-card { animation: none; }
+  .blc-cinematic-login .blc-login-card .btn { transition: none; }
+}

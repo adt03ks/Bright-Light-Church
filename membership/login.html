@@ -1,8 +1,83 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1b2b"><meta name="description" content="Secure member and staff login for Bright Light Church in Anahuac, Texas."><title>Sign In | Bright Light Church</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="portal.css"></head><body>
-<header class="masthead"><div class="masthead-inner"><a class="wordmark" href="../index.html" aria-label="Bright Light Church homepage"><span class="logo-icon" aria-hidden="true">✦</span><span><strong>BRIGHT LIGHT CHURCH</strong><small>A LIGHT TO THE WORLD · ANAHUAC, TX</small></span></a><nav aria-label="Navigation"><a href="../index.html">Website</a><a href="../events.html">Events</a></nav></div></header>
-<main class="shell narrow"><p class="eyebrow">One account · Your church community</p><h1 class="headline">Welcome back.</h1><p class="lead">Sign in once to access your Bright Light Church member profile and any church administration tools assigned to your account.</p>
-<section class="panel" id="login-panel" aria-labelledby="sign-in-heading"><h2 id="sign-in-heading">Member & staff sign in</h2><form id="login-form" class="stack"><div class="field"><label for="email">Email address</label><input type="email" id="email" autocomplete="username" inputmode="email" required></div><div class="field"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password" required></div><div class="buttons"><button type="submit" class="btn gold" id="login-button">Sign In →</button><a class="btn outline" href="member.html">Create Member Account</a></div></form><p class="small-copy">Forgot your password? <button type="button" id="show-reset" class="btn outline small">Reset Password</button></p></section>
-<section class="panel" id="reset-panel" hidden aria-labelledby="reset-heading"><h2 id="reset-heading">Reset your password</h2><form class="stack" id="reset-form"><div class="field"><label for="reset-email">Your account email address</label><input id="reset-email" type="email" autocomplete="email" required></div><div class="buttons"><button type="submit" class="btn gold">Send Reset Link</button><button type="button" class="btn outline" id="cancel-reset">Back to Sign In</button></div></form></section>
-<section class="panel" id="new-password-panel" hidden aria-labelledby="new-password-heading"><h2 id="new-password-heading">Choose a new password</h2><form id="new-password-form" class="stack"><div class="field"><label for="new-password">New password (at least 8 characters)</label><input id="new-password" type="password" autocomplete="new-password" minlength="8" required></div><div class="buttons"><button class="btn gold" type="submit">Update Password</button></div></form></section>
-<div class="notice" id="message" role="status" aria-live="polite" hidden></div><p class="small-copy">Staff use the same account as members. Finance, content, fundraiser, and membership administration access requires separate authorization.</p></main>
-<footer class="footer">© Bright Light Church · Anahuac, Texas · Private account access</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="config.js"></script><script defer src="login.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1b2b">
+  <meta name="description" content="Secure member and staff login for Bright Light Church in Anahuac, Texas.">
+  <title>Sign In | Bright Light Church</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="blc-login-cinematic.css?v=20261226-2">
+</head>
+<body class="blc-cinematic-login">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="../index.html" aria-label="Bright Light Church homepage">
+        <span class="logo-icon" aria-hidden="true">✦</span>
+        <span><strong>BRIGHT LIGHT CHURCH</strong><small>A LIGHT TO THE WORLD · ANAHUAC, TX</small></span>
+      </a>
+      <nav aria-label="Navigation">
+        <a href="../index.html">Website</a>
+        <a href="../events.html">Events</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="blc-login-experience">
+    <section class="blc-login-intro" aria-labelledby="welcome-heading">
+      <p class="blc-login-eyebrow"><span class="blc-light-dot" aria-hidden="true"></span> YOUR DIGITAL CHURCH HOME</p>
+      <h1 id="welcome-heading">Welcome <em>home.</em></h1>
+      <p class="blc-login-tagline">Connected by faith.<br>United in purpose.</p>
+      <p class="blc-login-description">Stay connected to your church family, grow in faith and discover the resources available to you through your personal Bright Light Church account.</p>
+      <div class="blc-feature-grid" aria-label="Inside your church portal">
+        <div><span class="blc-feature-icon" aria-hidden="true">✦</span><span><strong>Stay connected</strong><small>Church news &amp; events</small></span></div>
+        <div><span class="blc-feature-icon" aria-hidden="true">♡</span><span><strong>Your church life</strong><small>Membership &amp; personal records</small></span></div>
+        <div><span class="blc-feature-icon" aria-hidden="true">◇</span><span><strong>Serve with purpose</strong><small>Authorized ministry resources</small></span></div>
+      </div>
+      <blockquote>“Let your light so shine before men.”<cite>MATTHEW 5:16 · KJV</cite></blockquote>
+    </section>
+
+    <div class="blc-login-card">
+      <p class="blc-login-eyebrow">PRIVATE MEMBER PORTAL</p>
+      <section class="panel" id="login-panel" aria-labelledby="sign-in-heading">
+        <h2 id="sign-in-heading">Welcome back.</h2>
+        <p class="blc-card-description">Member &amp; staff sign in. One account, one church community.</p>
+        <form id="login-form" class="stack">
+          <div class="field"><label for="email">Email address</label><input type="email" id="email" autocomplete="username" inputmode="email" placeholder="Enter your email address" required></div>
+          <div class="field"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+          <div class="buttons"><button type="submit" class="btn gold" id="login-button">Sign In →</button></div>
+        </form>
+        <p class="small-copy blc-reset-link">Forgot your password? <button type="button" id="show-reset" class="btn outline small">Reset Password</button></p>
+        <div class="blc-new-member"><p>New to our digital church community?</p><a class="btn outline" href="member.html">Create Member Account</a></div>
+      </section>
+
+      <section class="panel" id="reset-panel" hidden aria-labelledby="reset-heading">
+        <h2 id="reset-heading">Reset your password</h2>
+        <p class="blc-card-description">Enter the email address associated with your account.</p>
+        <form class="stack" id="reset-form">
+          <div class="field"><label for="reset-email">Your account email address</label><input id="reset-email" type="email" autocomplete="email" placeholder="Enter your account email" required></div>
+          <div class="buttons"><button type="submit" class="btn gold">Send Reset Link</button><button type="button" class="btn outline" id="cancel-reset">Back to Sign In</button></div>
+        </form>
+      </section>
+
+      <section class="panel" id="new-password-panel" hidden aria-labelledby="new-password-heading">
+        <h2 id="new-password-heading">Choose a new password</h2>
+        <p class="blc-card-description">Choose a strong password to protect your account.</p>
+        <form id="new-password-form" class="stack">
+          <div class="field"><label for="new-password">New password (at least 8 characters)</label><input id="new-password" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div class="buttons"><button class="btn gold" type="submit">Update Password</button></div>
+        </form>
+      </section>
+      <div class="notice" id="message" role="status" aria-live="polite" hidden></div>
+      <p class="small-copy blc-access-note">Staff use the same account as members. Finance, content, fundraiser, and membership administration access requires separate authorization.</p>
+    </div>
+  </main>
+  <footer class="footer"><span>© Bright Light Church · Anahuac, Texas · Private account access</span><span>Rooted in the Word. Shining His Light.</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script defer src="login.js"></script>
+</body>
+</html>

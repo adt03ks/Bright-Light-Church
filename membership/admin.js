@@ -1,4 +1,3 @@
-
 'use strict';
 
 let roster = [], households = [], selectedId = null;
@@ -611,6 +610,47 @@ let profileDrawerMember = null;
 let profileTabs = null;
 let profileActivity = null;
 let profileReviewActions = null;
+// Individual messaging — v1. Existing member activation stays separate.
+let smsPanel = null, smsOwner = null;
+function mountSmsPanel(panel) {
+    smsPanel = panel;
+    panel.innerHTML = `<h3 class="blc-tab-heading">Individual member communications</h3>
+      <p class="blc-tab-description">Send a text with an official church website link. Each individual list must contain only the selected, subscribed member.</p>
+      <div class="blc-sms-status" data-sms="status" role="status" aria-live="polite">Checking access…</div>
+      <div data-sms="controls" hidden>
+      <div class="blc-sms-card">
+      <label>SlickText single-contact list ID<input data-sms="list" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]+" placeholder="List ID"></label>
+      <small>Use a dedicated list; the full mobile number must match the saved member profile. The last used list is remembered in message history.</small>
+      <label>Message type<select data-sms="template"><option value="activation">Account activation reminder</option><option value="announcement">Church website announcement</option><option value="custom">Personalized message</option></select></label>
+      <label data-sms="customWrap" hidden>Message text<textarea data-sms="custom" rows="4" maxlength="300" placeholder="Write your message"></textarea></label>
+      <label>Include a website link<select data-sms="link"><option value="website">Church website</option><option value="portal">Member sign in</option><option value="events">Church calendar</option><option value="giving">Giving</option><option value="watch">Watch services</option><option value="services">Church services</option><option value="contact">Contact the church</option></select></label>
+      <button type="button" data-sms="preview">Preview &amp; Verify Recipient</button>
+      </div><div class="blc-sms-card" data-sms="confirmation" hidden>
+      <h3>Verified message preview</h3><p data-sms="recipient"></p><p data-sms="message" class="blc-sms-message"></p>
+      <label class="blc-sms-consent"><input type="checkbox" data-sms="confirm"><span>I verified this is the intended member's number and they have opted in, with applicable guardian authorization.</span></label>
+      <button type="button" data-sms="send" disabled>Send Individual Text</button><small>Preview is valid for five minutes. Sending may use SMS credits.</small>
+      </div></div>
+      <h3 class="blc-tab-heading">Recent message requests</h3><div data-sms="history"></div>
+      <button type="button" class="secondary" data-sms="refresh">Refresh message history</button>`;
+    const $=k=>panel.querySelector('[data-sms="'+k+'"]');
+    let generation=0, previewId=null, busy=false;
+    function status(message,error=false){$('status').textContent=message;$('status').dataset.error=String(error);}
+    function invalidate(){previewId=null;$('confirmation').hidden=true;$('confirm').checked=false;$('send').disabled=true;}
+    function same(id,g){return selectedId===id&&smsOwner===id&&generation===g;}
+    function reset(id){generation++;smsOwner=id;busy=false;invalidate();$('controls').hidden=true;$('list').value='';$('custom').value='';$('template').value='activation';$('customWrap').hidden=true;$('link').value='website';$('history').replaceChildren();$('preview').disabled=false;$('refresh').disabled=false;for(const k of ['list','template','custom','link'])$(k).disabled=false;status('Checking communications access…');}
+    async function api(body){const {data,error}=await client.functions.invoke('blc-communications-send',{body});if(error){let detail;try{detail=await error.context?.json();}catch{}throw new Error(detail?.error||error.message||'Messaging request failed.');}if(data?.error)throw new Error(data.error);return data;}
+    async function history(memberId,initial=false){const g=generation;try{const d=await api({action:'history',member_id:memberId});if(!same(memberId,g))return;$('controls').hidden=!d.eligible_profile;$('history').replaceChildren();for(const r of d.history||[]){const div=document.createElement('div');div.className='blc-sms-history';const h=document.createElement('strong');h.textContent=(r.status==='accepted'?'Provider accepted — delivery not confirmed':r.status==='uncertain'||r.status==='submitting'?'Needs review — do not retry':r.status)+' · '+new Date(r.attempted_at||r.created_at).toLocaleString();const p=document.createElement('p');p.textContent=r.message;div.append(h,p);if(r.campaign_id){const small=document.createElement('small');small.textContent='Campaign ID: '+r.campaign_id;div.append(small);}$('history').append(div);}if(!d.history?.length)$('history').textContent='No individual text requests recorded yet.';if(initial&&d.history?.[0]?.list_id)$('list').value=String(d.history[0].list_id);if(initial)status(d.eligible_profile?'Member '+d.member_name+' · mobile ending '+d.phone_last_four+'. Preview to check live consent.':'A valid mobile number and active membership are required.',!d.eligible_profile);}catch(e){if(same(memberId,g)){if(initial)$('controls').hidden=true;status(e.message,true);}}}
+    panel.blcLoadSms=()=>{const id=selectedId;if(!id)return;if(smsOwner!==id){reset(id);void history(id,true);}};
+    panel.blcResetSms=()=>{reset(null);};
+    for(const key of ['list','template','custom','link']) $(key).addEventListener('input',()=>{invalidate();$('customWrap').hidden=$('template').value!=='custom';});
+    $('confirm').addEventListener('change',()=>{$('send').disabled=busy||!previewId||!$('confirm').checked;});
+    $('refresh').addEventListener('click',()=>{if(selectedId===smsOwner&&!busy)void history(smsOwner);});
+    $('preview').addEventListener('click',async()=>{if(busy||!selectedId||selectedId!==smsOwner)return;const id=smsOwner;const g=++generation;invalidate();busy=true;$('preview').disabled=true;status('Verifying the saved number and live SlickText subscription…');try{const d=await api({action:'preview',member_id:id,list_id:$('list').value.trim(),template:$('template').value,custom:$('custom').value,link:$('link').value});if(!same(id,g))return;if(d.preview!=='PASS'||!d.request_id||d.recipient_count!==1)throw new Error('Recipient verification incomplete.');previewId=d.request_id;$('recipient').textContent=d.member_name+' · phone ending '+d.phone_last_four+' · '+d.list_name+' · Subscribed';$('message').textContent=d.message;$('confirmation').hidden=false;status('One subscribed recipient verified. Review the message before sending.');}catch(e){if(same(id,g))status(e.message,true);}finally{if(same(id,g)){busy=false;$('preview').disabled=false;}}});
+    // Changing any input while preview is pending invalidates that response.
+    for(const key of ['list','template','custom','link']) $(key).addEventListener('input',()=>{if(busy){generation++;busy=false;$('preview').disabled=false;} });
+    $('send').addEventListener('click',async()=>{if(busy||!previewId||!$('confirm').checked||!selectedId||selectedId!==smsOwner)return;if(!confirm('Send this verified individual text now?'))return;const id=smsOwner,g=++generation,rid=previewId;busy=true;invalidate();$('preview').disabled=true;for(const k of ['list','template','custom','link'])$(k).disabled=true;status('Submitting campaign. Do not close or retry while sending…');try{const d=await api({action:'send',member_id:id,request_id:rid,confirm:'SEND VERIFIED INDIVIDUAL TEXT',consent_confirmed:true});if(same(id,g))status(d.message||'Request accepted; delivery not yet confirmed.');else notify('Individual text request completed. Review message history.');}catch(e){if(same(id,g))status(e.message+' Check message history before sending again.',true);else notify('Individual text request requires review. Check message history.',true);}finally{if(same(id,g)){busy=false;$('preview').disabled=false;for(const k of ['list','template','custom','link'])$(k).disabled=false;await history(id);}}});
+}
+
 
 // Reuse the existing DOM nodes so their IDs, form fields and listeners survive.
 function initializeProfileTabs(card, bar) {
@@ -647,7 +687,8 @@ function initializeProfileTabs(card, bar) {
     const definitions = [
         ['overview', 'Overview'], ['household', 'Household'],
         ['account', 'Account'], ['edit', 'Edit Profile'],
-        ['celebrations', 'Celebrations'], ['activity', 'Activity']
+        ['celebrations', 'Celebrations'], ['activity', 'Activity'],
+        ['communications', 'Communications']
     ];
     const panels = {}, buttons = {};
     for (const [key, label] of definitions) {
@@ -712,6 +753,7 @@ function initializeProfileTabs(card, bar) {
     profileActivity.className = 'blc-profile-activity';
     profileActivity.setAttribute('aria-live', 'polite');
     panels.activity.append(profileActivity);
+    mountSmsPanel(panels.communications);
     // Keep any newer, unrecognized controls accessible instead of dropping them.
     for (const node of Array.from(card.children)) {
         if (node !== titleRow && !['STYLE', 'SCRIPT', 'LINK'].includes(node.tagName)) panels.overview.append(node);
@@ -747,6 +789,7 @@ function selectProfileTab(key, resetScroll = true) {
         profileTabs.buttons[name].tabIndex = selected ? 0 : -1;
     }
     if (resetScroll && profileDrawer?.open) profileDrawer.scrollTop = 0;
+    if (key === "communications") smsPanel?.blcLoadSms?.();
 }
 
 function renderProfileActivity(member, result = null, error = null) {
@@ -883,6 +926,23 @@ function ensureProfileDrawer() {
             accent-color: #e8c789;
         }
         #blcProfileDrawer #editForm .minor-checkbox small { flex: 1 0 100%; }
+
+        #blcProfileDrawer .blc-profile-tabs button[data-tab="communications"] {background:#675128; grid-column:1/-1;}
+        #blcProfileDrawer .blc-profile-tabs button[data-tab="communications"][aria-selected="true"] {background:#efd099;color:#102438;}
+        #blcProfileDrawer .blc-sms-card {background:#18354a;border:1px solid #8b7853;border-radius:14px;padding:18px;margin:16px 0;}
+        #blcProfileDrawer .blc-sms-card label {display:block;margin:14px 0;color:#f2d28c;font-weight:700;}
+        #blcProfileDrawer .blc-sms-card :is(input:not([type="checkbox"]),select,textarea) {display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;background:#111f2d;color:#fff5e4;border:1px solid #75899b;border-radius:8px;padding:10px;font:inherit;}
+        #blcProfileDrawer .blc-sms-card button {min-height:44px;margin:10px 0;background:#efd099;color:#102438;border-radius:8px;font-weight:750;}
+        #blcProfileDrawer .blc-sms-card button:disabled {opacity:.55;cursor:not-allowed;}
+        #blcProfileDrawer .blc-sms-card small {display:block;color:#c8d7e4;line-height:1.5;}
+        #blcProfileDrawer .blc-sms-status {background:#184a3f;color:#e2fff1;padding:13px;border-radius:9px;overflow-wrap:anywhere;}
+        #blcProfileDrawer .blc-sms-status[data-error="true"] {background:#642c39;color:#fff2f3;}
+        #blcProfileDrawer .blc-sms-consent {display:flex!important;align-items:flex-start;gap:10px;line-height:1.5;color:#f1f4f7!important;font-weight:500!important;}
+        #blcProfileDrawer .blc-sms-consent input {flex:0 0 20px;width:20px!important;height:20px!important;min-width:20px;margin:2px 0!important;padding:0!important;accent-color:#efd099;}
+        #blcProfileDrawer .blc-sms-message {white-space:pre-wrap;overflow-wrap:anywhere;color:#fff4df;background:#101e2c;padding:12px;border-radius:8px;}
+        #blcProfileDrawer .blc-sms-history {border-bottom:1px solid #465c70;padding:12px 0;overflow-wrap:anywhere;}
+        #blcProfileDrawer .blc-sms-history strong {color:#efd099;}
+        #blcProfileDrawer .blc-sms-history p {white-space:pre-wrap;color:#dce8f4;}
         @media (min-width: 720px) {
             #blcProfileDrawer .blc-profile-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
         }
@@ -933,6 +993,7 @@ function showProfileDrawer(memberId) {
     const changed = profileDrawerMember !== memberId;
     if (changed) {
         profileDrawerMember = memberId;
+        smsPanel?.blcResetSms?.();
         profileDrawerNotice.hidden = true;
         profileDrawerNotice.textContent = '';
         selectProfileTab('overview', false);
@@ -960,6 +1021,7 @@ function scrollProfileDrawerTo(element) {
 
 function closeProfileDrawer() {
     ++activationVersion;
+    smsPanel?.blcResetSms?.();
     byId('profileCard').classList.add('hidden');
     if (!profileDrawer?.open) return;
     profileDrawer.close();
@@ -1841,6 +1903,3 @@ byId('cancelMemberActivation').addEventListener(
 // ====================================================
 
 refreshAdmin();
-
-
-

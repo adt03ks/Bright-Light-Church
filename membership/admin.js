@@ -1,3 +1,4 @@
+
 'use strict';
 
 let roster = [], households = [], selectedId = null;
@@ -231,6 +232,11 @@ function returnToMemberSearch() {
 /* CREATE DIRECTORY NAVIGATION */
 
 function initializeMemberNavigation() {
+    if (!byId('blcCommunicationGroupsLink')) {
+        const link = document.createElement('a');
+        link.id='blcCommunicationGroupsLink'; link.href='communication-groups.html'; link.className='report-link'; link.textContent='Manage Ministry & Communication Groups →';
+        byId('resultsNote').before(link);
+    }
 
     if (!byId('memberAlphabetNav')) {
 
@@ -615,12 +621,12 @@ let smsPanel = null, smsOwner = null;
 function mountSmsPanel(panel) {
     smsPanel = panel;
     panel.innerHTML = `<h3 class="blc-tab-heading">Individual member communications</h3>
-      <p class="blc-tab-description">Send a text with an official church website link. Each individual list must contain only the selected, subscribed member.</p>
+      <p class="blc-tab-description">Send a text with an official church website link. The member’s saved mobile number is used to find and verify their subscribed SlickText contact.</p>
       <div class="blc-sms-status" data-sms="status" role="status" aria-live="polite">Checking access…</div>
       <div data-sms="controls" hidden>
       <div class="blc-sms-card">
-      <label>SlickText single-contact list ID<input data-sms="list" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]+" placeholder="List ID"></label>
-      <small>Use a dedicated list; the full mobile number must match the saved member profile. The last used list is remembered in message history.</small>
+      <small>Recipient routing is automatic. The first preview may prepare a private individual contact list in SlickText; it will not send a text or enroll anyone.</small>
+      <p><a data-sms="groupsLink" href="communication-groups.html" class="report-link">Manage Ministry &amp; Communication Groups →</a></p>
       <label>Message type<select data-sms="template"><option value="activation">Account activation reminder</option><option value="announcement">Church website announcement</option><option value="custom">Personalized message</option></select></label>
       <label data-sms="customWrap" hidden>Message text<textarea data-sms="custom" rows="4" maxlength="300" placeholder="Write your message"></textarea></label>
       <label>Include a website link<select data-sms="link"><option value="website">Church website</option><option value="portal">Member sign in</option><option value="events">Church calendar</option><option value="giving">Giving</option><option value="watch">Watch services</option><option value="services">Church services</option><option value="contact">Contact the church</option></select></label>
@@ -637,18 +643,18 @@ function mountSmsPanel(panel) {
     function status(message,error=false){$('status').textContent=message;$('status').dataset.error=String(error);}
     function invalidate(){previewId=null;$('confirmation').hidden=true;$('confirm').checked=false;$('send').disabled=true;}
     function same(id,g){return selectedId===id&&smsOwner===id&&generation===g;}
-    function reset(id){generation++;smsOwner=id;busy=false;invalidate();$('controls').hidden=true;$('list').value='';$('custom').value='';$('template').value='activation';$('customWrap').hidden=true;$('link').value='website';$('history').replaceChildren();$('preview').disabled=false;$('refresh').disabled=false;for(const k of ['list','template','custom','link'])$(k).disabled=false;status('Checking communications access…');}
+    function reset(id){generation++;smsOwner=id;busy=false;invalidate();$('controls').hidden=true;$('custom').value='';$('template').value='activation';$('customWrap').hidden=true;$('link').value='website';$('history').replaceChildren();$('preview').disabled=false;$('refresh').disabled=false;for(const k of ['template','custom','link'])$(k).disabled=false;status('Checking communications access…');}
     async function api(body){const {data,error}=await client.functions.invoke('blc-communications-send',{body});if(error){let detail;try{detail=await error.context?.json();}catch{}throw new Error(detail?.error||error.message||'Messaging request failed.');}if(data?.error)throw new Error(data.error);return data;}
-    async function history(memberId,initial=false){const g=generation;try{const d=await api({action:'history',member_id:memberId});if(!same(memberId,g))return;$('controls').hidden=!d.eligible_profile;$('history').replaceChildren();for(const r of d.history||[]){const div=document.createElement('div');div.className='blc-sms-history';const h=document.createElement('strong');h.textContent=(r.status==='accepted'?'Provider accepted — delivery not confirmed':r.status==='uncertain'||r.status==='submitting'?'Needs review — do not retry':r.status)+' · '+new Date(r.attempted_at||r.created_at).toLocaleString();const p=document.createElement('p');p.textContent=r.message;div.append(h,p);if(r.campaign_id){const small=document.createElement('small');small.textContent='Campaign ID: '+r.campaign_id;div.append(small);}$('history').append(div);}if(!d.history?.length)$('history').textContent='No individual text requests recorded yet.';if(initial&&d.history?.[0]?.list_id)$('list').value=String(d.history[0].list_id);if(initial)status(d.eligible_profile?'Member '+d.member_name+' · mobile ending '+d.phone_last_four+'. Preview to check live consent.':'A valid mobile number and active membership are required.',!d.eligible_profile);}catch(e){if(same(memberId,g)){if(initial)$('controls').hidden=true;status(e.message,true);}}}
-    panel.blcLoadSms=()=>{const id=selectedId;if(!id)return;if(smsOwner!==id){reset(id);void history(id,true);}};
+    async function history(memberId,initial=false){const g=generation;try{const d=await api({action:'history',member_id:memberId});if(!same(memberId,g))return;$('controls').hidden=!d.eligible_profile;$('history').replaceChildren();for(const r of d.history||[]){const div=document.createElement('div');div.className='blc-sms-history';const h=document.createElement('strong');h.textContent=(r.status==='accepted'?'Provider accepted — delivery not confirmed':r.status==='uncertain'||r.status==='submitting'?'Needs review — do not retry':r.status)+' · '+new Date(r.attempted_at||r.created_at).toLocaleString();const p=document.createElement('p');p.textContent=r.message;div.append(h,p);if(r.campaign_id){const small=document.createElement('small');small.textContent='Campaign ID: '+r.campaign_id;div.append(small);}$('history').append(div);}if(!d.history?.length)$('history').textContent='No individual text requests recorded yet.';if(initial)status(d.eligible_profile?'Member '+d.member_name+' · mobile ending '+d.phone_last_four+'. Preview to check live consent.':'A valid mobile number and active membership are required.',!d.eligible_profile);}catch(e){if(same(memberId,g)){if(initial)$('controls').hidden=true;status(e.message,true);}}}
+    panel.blcLoadSms=()=>{const id=selectedId;if(!id)return;$('groupsLink').href='communication-groups.html?member='+encodeURIComponent(id);if(smsOwner!==id){reset(id);void history(id,true);}};
     panel.blcResetSms=()=>{reset(null);};
-    for(const key of ['list','template','custom','link']) $(key).addEventListener('input',()=>{invalidate();$('customWrap').hidden=$('template').value!=='custom';});
+    for(const key of ['template','custom','link']) $(key).addEventListener('input',()=>{invalidate();$('customWrap').hidden=$('template').value!=='custom';});
     $('confirm').addEventListener('change',()=>{$('send').disabled=busy||!previewId||!$('confirm').checked;});
     $('refresh').addEventListener('click',()=>{if(selectedId===smsOwner&&!busy)void history(smsOwner);});
-    $('preview').addEventListener('click',async()=>{if(busy||!selectedId||selectedId!==smsOwner)return;const id=smsOwner;const g=++generation;invalidate();busy=true;$('preview').disabled=true;status('Verifying the saved number and live SlickText subscription…');try{const d=await api({action:'preview',member_id:id,list_id:$('list').value.trim(),template:$('template').value,custom:$('custom').value,link:$('link').value});if(!same(id,g))return;if(d.preview!=='PASS'||!d.request_id||d.recipient_count!==1)throw new Error('Recipient verification incomplete.');previewId=d.request_id;$('recipient').textContent=d.member_name+' · phone ending '+d.phone_last_four+' · '+d.list_name+' · Subscribed';$('message').textContent=d.message;$('confirmation').hidden=false;status('One subscribed recipient verified. Review the message before sending.');}catch(e){if(same(id,g))status(e.message,true);}finally{if(same(id,g)){busy=false;$('preview').disabled=false;}}});
+    $('preview').addEventListener('click',async()=>{if(busy||!selectedId||selectedId!==smsOwner)return;const id=smsOwner;const g=++generation;invalidate();busy=true;$('preview').disabled=true;status('Verifying the saved number and live SlickText subscription…');try{const d=await api({action:'preview',member_id:id,template:$('template').value,custom:$('custom').value,link:$('link').value});if(!same(id,g))return;if(d.preview!=='PASS'||!d.request_id||d.recipient_count!==1)throw new Error('Recipient verification incomplete.');previewId=d.request_id;$('recipient').textContent=d.member_name+' · phone ending '+d.phone_last_four+' · Subscribed';$('message').textContent=d.message;$('confirmation').hidden=false;status('One subscribed recipient verified. Review the message before sending.');}catch(e){if(same(id,g))status(e.message,true);}finally{if(same(id,g)){busy=false;$('preview').disabled=false;}}});
     // Changing any input while preview is pending invalidates that response.
-    for(const key of ['list','template','custom','link']) $(key).addEventListener('input',()=>{if(busy){generation++;busy=false;$('preview').disabled=false;} });
-    $('send').addEventListener('click',async()=>{if(busy||!previewId||!$('confirm').checked||!selectedId||selectedId!==smsOwner)return;if(!confirm('Send this verified individual text now?'))return;const id=smsOwner,g=++generation,rid=previewId;busy=true;invalidate();$('preview').disabled=true;for(const k of ['list','template','custom','link'])$(k).disabled=true;status('Submitting campaign. Do not close or retry while sending…');try{const d=await api({action:'send',member_id:id,request_id:rid,confirm:'SEND VERIFIED INDIVIDUAL TEXT',consent_confirmed:true});if(same(id,g))status(d.message||'Request accepted; delivery not yet confirmed.');else notify('Individual text request completed. Review message history.');}catch(e){if(same(id,g))status(e.message+' Check message history before sending again.',true);else notify('Individual text request requires review. Check message history.',true);}finally{if(same(id,g)){busy=false;$('preview').disabled=false;for(const k of ['list','template','custom','link'])$(k).disabled=false;await history(id);}}});
+    for(const key of ['template','custom','link']) $(key).addEventListener('input',()=>{if(busy){generation++;busy=false;$('preview').disabled=false;} });
+    $('send').addEventListener('click',async()=>{if(busy||!previewId||!$('confirm').checked||!selectedId||selectedId!==smsOwner)return;if(!confirm('Send this verified individual text now?'))return;const id=smsOwner,g=++generation,rid=previewId;busy=true;invalidate();$('preview').disabled=true;for(const k of ['template','custom','link'])$(k).disabled=true;status('Submitting campaign. Do not close or retry while sending…');try{const d=await api({action:'send',member_id:id,request_id:rid,confirm:'SEND VERIFIED INDIVIDUAL TEXT',consent_confirmed:true});if(same(id,g))status(d.message||'Request accepted; delivery not yet confirmed.');else notify('Individual text request completed. Review message history.');}catch(e){if(same(id,g))status(e.message+' Check message history before sending again.',true);else notify('Individual text request requires review. Check message history.',true);}finally{if(same(id,g)){busy=false;$('preview').disabled=false;for(const k of ['template','custom','link'])$(k).disabled=false;await history(id);}}});
 }
 
 
@@ -1903,3 +1909,6 @@ byId('cancelMemberActivation').addEventListener(
 // ====================================================
 
 refreshAdmin();
+
+
+

@@ -359,6 +359,35 @@
 
       }
 
+// ==========================================
+// COMMUNICATIONS ADMINISTRATION
+// ==========================================
+
+if (
+  isSuperAdmin &&
+  hasPermission('members_edit')
+) {
+
+  links.append(
+    makeCard(
+      'Communications Center',
+      'Compose church messages, select audiences, and verify SMS recipient eligibility.',
+      'communications.html',
+      '✉'
+    )
+  );
+
+  links.append(
+    makeCard(
+      'Ministry & Communication Groups',
+      'Create communication groups and manage member assignments by ministry or team.',
+      'communication-groups.html',
+      '♧'
+    )
+  );
+
+}
+      
       // ==========================================
       // CONTENT ADMINISTRATION
       // ==========================================

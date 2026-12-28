@@ -608,6 +608,168 @@ let profileDrawerOrigin = null;
 let profileDrawerScroll = null;
 let profileDrawerNotice = null;
 let profileDrawerMember = null;
+let profileTabs = null;
+let profileActivity = null;
+let profileReviewActions = null;
+
+// Reuse the existing DOM nodes so their IDs, form fields and listeners survive.
+function initializeProfileTabs(card, bar) {
+    const details = byId('cardDetails');
+    const links = byId('cardLinks');
+    const account = byId('memberActivationPanel');
+    const edit = byId('editForm');
+    const family = byId('householdMembers');
+    const add = byId('addHouseholdMember');
+    const celebration = card.querySelector('.blc-birthday-admin') ||
+        byId('birthdayImageInput')?.closest('section');
+    const titleRow = byId('cardTitle')?.parentElement;
+    // If the live HTML structure differs, retain the original drawer rather than
+    // accidentally hide or detach an important form or permission-controlled panel.
+    if (![details, links, account, edit, family, titleRow].every(
+        node => node && node.parentElement === card
+    )) return;
+    const editHeading = edit.previousElementSibling;
+    const householdHeading = family.previousElementSibling;
+    const addWrap = add?.parentElement;
+    const confirmLabel = byId('memberActivationConfirmLabel');
+    const confirmInput = byId('memberActivationConfirm');
+    if (confirmLabel && confirmInput && confirmInput.parentElement === confirmLabel) {
+        const copy = document.createElement('span');
+        for (const node of Array.from(confirmLabel.childNodes)) {
+            if (node !== confirmInput) copy.append(node);
+        }
+        confirmLabel.append(copy);
+    }
+    const tabList = document.createElement('div');
+    tabList.className = 'blc-profile-tabs';
+    tabList.setAttribute('role', 'tablist');
+    tabList.setAttribute('aria-label', 'Member profile sections');
+    const definitions = [
+        ['overview', 'Overview'], ['household', 'Household'],
+        ['account', 'Account'], ['edit', 'Edit Profile'],
+        ['celebrations', 'Celebrations'], ['activity', 'Activity']
+    ];
+    const panels = {}, buttons = {};
+    for (const [key, label] of definitions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'blc-profile-tab-' + key;
+        button.dataset.tab = key;
+        button.textContent = label;
+        button.setAttribute('role', 'tab');
+        button.setAttribute('aria-controls', 'blc-profile-panel-' + key);
+        button.setAttribute('aria-selected', 'false');
+        button.tabIndex = -1;
+        button.addEventListener('click', () => selectProfileTab(key));
+        tabList.append(button);
+        buttons[key] = button;
+        const panel = document.createElement('section');
+        panel.id = 'blc-profile-panel-' + key;
+        panel.className = 'blc-profile-tab-panel';
+        panel.dataset.tab = key;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', button.id);
+        panel.tabIndex = 0;
+        panel.hidden = true;
+        panels[key] = panel;
+    }
+    function heading(panel, text, description) {
+        const h = document.createElement('h3');
+        h.className = 'blc-tab-heading'; h.textContent = text;
+        const p = document.createElement('p');
+        p.className = 'blc-tab-description'; p.textContent = description;
+        panel.append(h, p);
+    }
+    heading(panels.overview, 'Member overview', 'Personal information and membership details at a glance.');
+    panels.overview.append(details);
+    heading(panels.household, 'Household & family', 'View family connections and manage household membership.');
+    panels.household.append(links);
+    if (householdHeading?.tagName === 'H3' && householdHeading.parentElement === card) panels.household.append(householdHeading);
+    panels.household.append(family);
+    if (addWrap?.parentElement === card) panels.household.append(addWrap);
+    else if (add?.parentElement === card) panels.household.append(add);
+    heading(panels.account, 'Account access', 'Review invitations, recovery eligibility and member account status.');
+    profileReviewActions = document.createElement('div');
+    const restricted = document.createElement('p');
+    restricted.className = 'blc-tab-description blc-activation-restricted';
+    restricted.textContent = 'Account activation controls are available only to authorized membership activation administrators.';
+    panels.account.append(profileReviewActions, account, restricted);
+    heading(panels.edit, 'Edit member information', 'Update personal details and save your changes before leaving the profile.');
+    if (editHeading?.tagName === 'H3' && editHeading.parentElement === card) {
+        // The new section heading replaces the redundant old heading.
+        editHeading.hidden = true;
+        panels.edit.append(editHeading);
+    }
+    panels.edit.append(edit);
+    heading(panels.celebrations, 'Celebrations & recognition', 'Manage existing birthday announcement media, subject to member consent.');
+    if (celebration?.parentElement === card) panels.celebrations.append(celebration);
+    else {
+        const p = document.createElement('p'); p.textContent = 'Birthday tools are unavailable in this page layout. Check the Overview tab for any existing controls.';
+        panels.celebrations.append(p);
+    }
+    heading(panels.activity, 'Account activity', 'Latest available invitation and activation milestones. This is not a complete historical audit log.');
+    profileActivity = document.createElement('div');
+    profileActivity.className = 'blc-profile-activity';
+    profileActivity.setAttribute('aria-live', 'polite');
+    panels.activity.append(profileActivity);
+    // Keep any newer, unrecognized controls accessible instead of dropping them.
+    for (const node of Array.from(card.children)) {
+        if (node !== titleRow && !['STYLE', 'SCRIPT', 'LINK'].includes(node.tagName)) panels.overview.append(node);
+    }
+    titleRow.classList.add('blc-member-heading-row');
+    bar.append(titleRow, tabList);
+    card.append(...definitions.map(([key]) => panels[key]));
+    profileTabs = { panels, buttons, active: null, list: tabList };
+    tabList.addEventListener('keydown', event => {
+        const keys = definitions.map(([key]) => key);
+        const current = keys.indexOf(event.target.dataset.tab);
+        if (current < 0) return;
+        let next;
+        if (event.key === 'ArrowRight') next = (current + 1) % keys.length;
+        else if (event.key === 'ArrowLeft') next = (current + keys.length - 1) % keys.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = keys.length - 1;
+        else return;
+        event.preventDefault();
+        selectProfileTab(keys[next]);
+        buttons[keys[next]].focus({ preventScroll: true });
+    });
+    selectProfileTab('overview', false);
+}
+
+function selectProfileTab(key, resetScroll = true) {
+    if (!profileTabs?.panels[key]) return;
+    profileTabs.active = key;
+    for (const [name, panel] of Object.entries(profileTabs.panels)) {
+        const selected = name === key;
+        panel.hidden = !selected;
+        profileTabs.buttons[name].setAttribute('aria-selected', String(selected));
+        profileTabs.buttons[name].tabIndex = selected ? 0 : -1;
+    }
+    if (resetScroll && profileDrawer?.open) profileDrawer.scrollTop = 0;
+}
+
+function renderProfileActivity(member, result = null, error = null) {
+    if (!profileActivity || selectedId !== member.id) return;
+    profileActivity.replaceChildren();
+    textRow(profileActivity, 'Membership connection', member.auth_user_id ? 'Linked' : 'Not yet linked');
+    if (error) { textRow(profileActivity, 'Account activity', error); return; }
+    if (!result) { textRow(profileActivity, 'Account activity', canInviteMembers ? 'Checking latest account activity…' : 'Invitation details are restricted to authorized activation administrators.'); return; }
+    const i = result.invitation;
+    textRow(profileActivity, 'Latest invitation status', i?.status || 'No invitation recorded');
+    const date = value => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString() : 'Not recorded / unavailable';
+    const rows = [
+        ['Invitation created', i?.created_at], ['Email request accepted', i?.sent_at],
+        ['Church activation deadline', i?.expires_at], ['Latest successful link request', i?.last_link_sent_at],
+        ['Email confirmed', result.email_confirmed_at], ['Last recorded sign-in', result.last_sign_in_at],
+        ['Setup form first opened', i?.first_preview_at], ['Activation completed', i?.completed_at]
+    ];
+    for (const [label, value] of rows) textRow(profileActivity, label, date(value));
+    const note = document.createElement('p');
+    note.className = 'blc-tab-description';
+    note.textContent = 'Email request acceptance does not prove inbox delivery. Missing timestamps do not prove a member never attempted setup.';
+    profileActivity.append(note);
+}
 
 function ensureProfileDrawer() {
     if (profileDrawer) return profileDrawer;
@@ -659,7 +821,71 @@ function ensureProfileDrawer() {
         #blcProfileDrawer .blc-drawer-notice[data-error="true"] {
             background: #642c39; color: #fff2f3;
         }
-        #blcProfileDrawer .blc-drawer-notice[hidden] { display: none; }
+        #blcProfileDrawer .blc-drawer-notice[hidden],
+        #blcProfileDrawer .blc-profile-tab-panel[hidden],
+        #blcProfileDrawer [hidden] { display: none !important; }
+        #blcProfileDrawer { width: min(860px, 100vw); }
+        #blcProfileDrawer .blc-member-heading-row {
+            flex: 1 0 100%; margin: 0; min-width: 0;
+        }
+        #blcProfileDrawer .blc-member-heading-row h2 {
+            color: #fff3dc; margin: 0; font-size: clamp(1.25rem, 3vw, 1.85rem);
+            overflow-wrap: anywhere;
+        }
+        #blcProfileDrawer .blc-member-heading-row #closeCard { display: none; }
+        #blcProfileDrawer .blc-profile-tabs {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            width: 100%; gap: 7px;
+        }
+        #blcProfileDrawer .blc-profile-tabs button {
+            width: 100%; min-width: 0; min-height: 44px; padding: 9px 5px;
+            font: inherit; font-size: .87rem; font-weight: 750; line-height: 1.2;
+            color: #e6edf8; background: #24435e; border: 1px solid #58718a;
+            border-radius: 9px; cursor: pointer; white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        #blcProfileDrawer .blc-profile-tabs button[data-tab="household"] { background: #185345; }
+        #blcProfileDrawer .blc-profile-tabs button[data-tab="account"] { background: #51366b; }
+        #blcProfileDrawer .blc-profile-tabs button[data-tab="celebrations"] { background: #6c3449; }
+        #blcProfileDrawer .blc-profile-tabs button[data-tab="activity"] { background: #1b535c; }
+        #blcProfileDrawer .blc-profile-tabs button[aria-selected="true"] {
+            color: #102438; background: #efd099; border-color: #fff0c7;
+            box-shadow: inset 0 -3px 0 #a17b39;
+        }
+        #blcProfileDrawer .blc-profile-tabs button:focus-visible,
+        #blcProfileDrawer .blc-profile-tab-panel:focus-visible {
+            outline: 3px solid #f2d28c; outline-offset: 3px;
+        }
+        #blcProfileDrawer .blc-profile-tab-panel { min-width: 0; }
+        #blcProfileDrawer #memberActivationPanel:not(.hidden) + .blc-activation-restricted { display: none; }
+        #blcProfileDrawer .blc-tab-heading {
+            color: #f2d28c; font-size: 1.3rem; margin: 0 0 8px;
+        }
+        #blcProfileDrawer .blc-tab-description { color: #d1dfec; line-height: 1.6; }
+        #blcProfileDrawer .blc-profile-activity > p:not(.blc-tab-description) {
+            margin: 0; padding: 12px 0; border-bottom: 1px solid #40536a;
+            overflow-wrap: anywhere; line-height: 1.5;
+        }
+        #blcProfileDrawer #memberActivationConfirmLabel:not([hidden]),
+        #blcProfileDrawer #editForm .minor-checkbox {
+            display: flex !important; flex-wrap: wrap; align-items: center;
+            justify-content: flex-start; gap: 10px; text-align: left;
+        }
+        #blcProfileDrawer #memberActivationConfirmLabel:not([hidden]) {
+            flex-wrap: nowrap; align-items: flex-start; min-height: 44px;
+            line-height: 1.5; padding: 10px 0;
+        }
+        #blcProfileDrawer #memberActivationConfirm,
+        #blcProfileDrawer #editForm input[type="checkbox"] {
+            appearance: auto; flex: 0 0 20px; width: 20px !important;
+            height: 20px !important; min-width: 20px; min-height: 20px;
+            max-width: 20px; margin: 2px 0 0 !important; padding: 0 !important;
+            accent-color: #e8c789;
+        }
+        #blcProfileDrawer #editForm .minor-checkbox small { flex: 1 0 100%; }
+        @media (min-width: 720px) {
+            #blcProfileDrawer .blc-profile-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
         @media (max-width: 640px) {
             #blcProfileDrawer { width: 100vw; border-left: 0; }
             #blcProfileDrawer #profileCard { margin: 8px; }
@@ -698,6 +924,7 @@ function ensureProfileDrawer() {
         closeProfileDrawer();
     });
     profileDrawer = drawer;
+    initializeProfileTabs(card, bar);
     return drawer;
 }
 
@@ -708,6 +935,7 @@ function showProfileDrawer(memberId) {
         profileDrawerMember = memberId;
         profileDrawerNotice.hidden = true;
         profileDrawerNotice.textContent = '';
+        selectProfileTab('overview', false);
     }
     if (!drawer.open) {
         profileDrawerOrigin = document.activeElement;
@@ -722,6 +950,8 @@ function showProfileDrawer(memberId) {
 
 function scrollProfileDrawerTo(element) {
     if (!profileDrawer?.open || !element) return;
+    const panel = element.closest('.blc-profile-tab-panel');
+    if (panel?.dataset.tab && profileTabs?.active !== panel.dataset.tab) selectProfileTab(panel.dataset.tab);
     const bar = profileDrawer.querySelector('.blc-drawer-bar');
     const top = profileDrawer.scrollTop + element.getBoundingClientRect().top -
         profileDrawer.getBoundingClientRect().top - (bar?.offsetHeight || 0) - 12;
@@ -775,6 +1005,7 @@ function openCard(id) {
 
     selectedId = id;
 
+    ensureProfileDrawer();
     void refreshMemberActivation(m);
 
     byId('profileCard').classList.remove('hidden');
@@ -820,13 +1051,14 @@ function openCard(id) {
     const links = byId('cardLinks');
 
     links.replaceChildren();
+    profileReviewActions?.replaceChildren();
 if (
     typeof canInviteMembers !== 'undefined' &&
     canInviteMembers &&
     m.auth_user_id &&
     m.membership_status === 'active'
 ) {
-    links.append(
+    (profileReviewActions || links).append(
         linkButton('Request Profile Review', () => {
             window.location.href =
                 'profile-review.html?member=' +
@@ -921,6 +1153,8 @@ if (
     );
 
     byId('householdMembers').replaceChildren();
+    if (household) showHousehold(household.id, false);
+    else textRow(byId('householdMembers'), 'Household', 'No linked household. Assign one in Edit Profile.');
 
     if (typeof window.blcLoadBirthdayImage === 'function') {
 
@@ -932,7 +1166,7 @@ if (
 
 }
 
-function showHousehold(id) {
+function showHousehold(id, navigate = true) {
 
     const h = households.find(x => x.id === id);
 
@@ -987,7 +1221,7 @@ function showHousehold(id) {
 
     }
 
-    scrollProfileDrawerTo(container);
+    if (navigate) scrollProfileDrawerTo(container);
 
 }
 
@@ -1425,14 +1659,14 @@ async function refreshMemberActivation(m) {
     cancel.disabled = activationBusy;
     byId('memberActivationEmail').textContent = 'Email on file: ' + (m.email || 'Not available');
     status.textContent = 'Checking member account status…';
+    renderProfileActivity(m);
     if (!canInviteMembers) return;
-    if (m.auth_user_id) {
-        status.textContent = 'Account linked. Member may sign in using existing credentials.';
-        return;
-    }
+    if (m.auth_user_id) status.textContent = 'Account linked. Member may sign in using existing credentials.';
     try {
         const result = await activationRequest({action:'status',member_id:m.id});
         if (version !== activationVersion || selectedId !== m.id) return;
+        renderProfileActivity(m, result);
+        if (m.auth_user_id) { status.textContent = 'Account linked. Member may sign in using existing credentials.'; return; }
         const {invitation,account_status,can_recover,recovery_mode,email_confirmed_at,last_sign_in_at}=result;
         const messages = {
             linked:'Account linked. No invitation needed.',
@@ -1487,7 +1721,8 @@ async function refreshMemberActivation(m) {
         }
     } catch(e) {
         if(version===activationVersion && selectedId===m.id) {
-            status.textContent=e.message;
+            renderProfileActivity(m, null, 'Unable to load invitation activity: ' + e.message);
+            status.textContent=m.auth_user_id ? 'Account linked. Invitation activity unavailable.' : e.message;
             send.disabled=true;
             send.hidden=true;
             send.dataset.ready='no';
@@ -1606,5 +1841,6 @@ byId('cancelMemberActivation').addEventListener(
 // ====================================================
 
 refreshAdmin();
+
 
 

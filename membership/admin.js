@@ -27,10 +27,6 @@ function textRow(container, label, value) {
     container.append(p);
 }
 
-// ====================================================
-// ADMINISTRATIVE AUTHORIZATION
-// ====================================================
-
 async function refreshAdmin() {
     const user = await currentUser();
 
@@ -49,9 +45,17 @@ async function refreshAdmin() {
     byId('dashboard').classList.toggle('hidden', !authorized);
     byId('signOut').classList.toggle('hidden', !user);
 
-    if (roleError) return notify(roleError.message, true);
+    if (roleError) {
+        canInviteMembers = false;
+        selectedId = null;
+        closeProfileDrawer();
+        return notify(roleError.message, true);
+    }
 
     if (user && !authorized) {
+        canInviteMembers = false;
+        selectedId = null;
+        closeProfileDrawer();
         return notify(
             'This account is not authorized to edit church member records. Use the Staff Portal for your available tools.',
             true
@@ -71,17 +75,15 @@ async function refreshAdmin() {
         await loadMembers();
 
     } else {
+
         selectedId = null;
         roster = [];
 
-        byId('profileCard').classList.add('hidden');
+        closeProfileDrawer();
         byId('memberActivationPanel').classList.add('hidden');
+
     }
 }
-
-// ====================================================
-// LOAD MEMBER AND HOUSEHOLD RECORDS
-// ====================================================
 
 async function loadMembers() {
 
@@ -158,6 +160,7 @@ function fillSelect(id, items, chosen, excludeId) {
                 m.id
             )
         );
+
     }
 
     sel.value = chosen || '';
@@ -170,9 +173,9 @@ function fillChoices() {
 
 }
 
-// ====================================================
-// MEMBERSHIP DIRECTORY NAVIGATION
-// ====================================================
+/* =========================================
+   MEMBERSHIP DIRECTORY NAVIGATION
+========================================= */
 
 let selectedMemberLetter = 'All';
 
@@ -203,9 +206,8 @@ function getMemberLetter(member) {
 
 }
 
-// ====================================================
-// RETURN TO MEMBER SEARCH
-// ====================================================
+
+/* RETURN TO MEMBER SEARCH */
 
 function returnToMemberSearch() {
 
@@ -223,11 +225,11 @@ function returnToMemberSearch() {
     search.focus({
         preventScroll: true
     });
+
 }
 
-// ====================================================
-// CREATE DIRECTORY NAVIGATION
-// ====================================================
+
+/* CREATE DIRECTORY NAVIGATION */
 
 function initializeMemberNavigation() {
 
@@ -265,25 +267,34 @@ function initializeMemberNavigation() {
             );
 
             button.addEventListener('click', () => {
+
                 selectedMemberLetter = letter;
+
                 renderMembers();
+
             });
 
             nav.append(button);
+
         }
 
         byId('resultsNote').before(nav);
+
     }
 
-    // ALWAYS-VISIBLE BACK TO TOP BUTTON
+
+    /* ALWAYS-VISIBLE BACK TO TOP BUTTON */
 
     if (!byId('memberBackToTop')) {
 
         const backButton = document.createElement('button');
 
         backButton.type = 'button';
+
         backButton.id = 'memberBackToTop';
+
         backButton.textContent = '↑ Back to Top';
+
         backButton.title = 'Return to member search';
 
         backButton.addEventListener(
@@ -292,7 +303,11 @@ function initializeMemberNavigation() {
         );
 
         byId('dashboard').append(backButton);
+
     }
+
+
+    /* HIGHLIGHT SELECTED LETTER */
 
     byId('memberAlphabetNav')
         .querySelectorAll('button')
@@ -305,12 +320,15 @@ function initializeMemberNavigation() {
                     selectedMemberLetter
                 )
             );
+
         });
+
 }
 
-// ====================================================
-// RENDER ALPHABETICAL MEMBERSHIP DIRECTORY
-// ====================================================
+
+/* =========================================
+   RENDER ALPHABETICAL MEMBERSHIP DIRECTORY
+========================================= */
 
 function renderMembers() {
 
@@ -320,6 +338,9 @@ function renderMembers() {
         .value.trim().toLowerCase();
 
     const statusFilter = byId('filter').value;
+
+
+    /* APPLY SEARCH AND FILTERS */
 
     const filtered = roster.filter(member => {
 
@@ -350,7 +371,11 @@ function renderMembers() {
             matchesSearch &&
             matchesLetter
         );
+
     });
+
+
+    /* SORT BY LAST NAME, THEN FIRST NAME */
 
     filtered.sort((a, b) => {
 
@@ -374,7 +399,9 @@ function renderMembers() {
                 String(a.member_number || ''),
                 String(b.member_number || '')
             );
+
     });
+
 
     byId('resultsNote').textContent =
         `Showing ${filtered.length} of ` +
@@ -384,9 +411,13 @@ function renderMembers() {
 
     tbody.replaceChildren();
 
+
+    /* EMPTY SEARCH RESULTS */
+
     if (!filtered.length) {
 
         const row = document.createElement('tr');
+
         const cell = document.createElement('td');
 
         cell.colSpan = 4;
@@ -395,18 +426,23 @@ function renderMembers() {
             'No members match your current search or filters.';
 
         row.append(cell);
+
         tbody.append(row);
 
         return;
+
     }
 
+
     let previousLetter = null;
+
 
     for (const m of filtered) {
 
         const currentLetter = getMemberLetter(m);
 
-        // ALPHABETICAL SECTION HEADINGS
+
+        /* ALPHABETICAL SECTION HEADINGS */
 
         if (currentLetter !== previousLetter) {
 
@@ -420,17 +456,22 @@ function renderMembers() {
                 document.createElement('td');
 
             headingCell.colSpan = 4;
+
             headingCell.textContent = currentLetter;
 
             headingRow.append(headingCell);
+
             tbody.append(headingRow);
 
             previousLetter = currentLetter;
+
         }
 
-        // MEMBER RECORD
+
+        /* MEMBER RECORD */
 
         const tr = document.createElement('tr');
+
         const name = document.createElement('td');
 
         name.append(
@@ -444,7 +485,8 @@ function renderMembers() {
 
         appendMinorBadge(name, m.date_of_birth);
 
-        // CONTACT INFORMATION
+
+        /* CONTACT INFORMATION */
 
         const contact = document.createElement('td');
 
@@ -453,15 +495,18 @@ function renderMembers() {
             m.phone
         ].filter(Boolean).join(' • ');
 
-        // MEMBERSHIP STATUS
+
+        /* MEMBERSHIP STATUS */
 
         const status = document.createElement('td');
 
         status.textContent = m.membership_status;
 
-        // ADMINISTRATIVE ACTIONS
+
+        /* EXISTING ADMINISTRATIVE ACTIONS */
 
         const action = document.createElement('td');
+
         const select = document.createElement('select');
 
         select.setAttribute(
@@ -482,7 +527,9 @@ function renderMembers() {
                 opt === m.membership_status;
 
             select.add(option);
+
         }
+
 
         select.addEventListener('change', async () => {
 
@@ -496,17 +543,24 @@ function renderMembers() {
                 .eq('id', m.id);
 
             if (error) {
+
                 notify(error.message, true);
+
             } else {
+
                 notify('Member status updated.');
+
             }
 
             await loadMembers();
+
         });
+
 
         action.append(select);
 
-        // ACCOUNT LINKING STATUS
+
+        /* ACCOUNT LINKING STATUS */
 
         const account = document.createElement('p');
 
@@ -516,7 +570,8 @@ function renderMembers() {
 
         action.append(account);
 
-        // ACCOUNT ACTIVATION MANAGEMENT
+
+        /* PRESERVE ACCOUNT ACTIVATION */
 
         if (canInviteMembers && !m.auth_user_id) {
 
@@ -525,14 +580,13 @@ function renderMembers() {
 
                     openCard(m.id);
 
-                    byId('memberActivationPanel')
-                        .scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start'
-                        });
+                    scrollProfileDrawerTo(byId('memberActivationPanel'));
+
                 })
             );
+
         }
+
 
         tr.append(
             name,
@@ -542,12 +596,171 @@ function renderMembers() {
         );
 
         tbody.append(tr);
+
+    }
+
+}
+// ====================================================
+// MEMBER PROFILE DRAWER — preserves directory position
+// ====================================================
+let profileDrawer = null;
+let profileDrawerOrigin = null;
+let profileDrawerScroll = null;
+let profileDrawerNotice = null;
+let profileDrawerMember = null;
+
+function ensureProfileDrawer() {
+    if (profileDrawer) return profileDrawer;
+    const card = byId('profileCard');
+    const style = document.createElement('style');
+    style.id = 'blc-profile-drawer-style';
+    style.textContent = `
+        html.blc-profile-drawer-open { overflow: hidden; }
+        #blcProfileDrawer {
+            position: fixed; inset: 0 0 0 auto; margin: 0;
+            box-sizing: border-box; width: min(760px, 100vw);
+            max-width: 100vw; height: 100vh; height: 100dvh;
+            max-height: 100dvh; padding: 0; overflow: auto;
+            overscroll-behavior: contain; border: 0;
+            border-left: 1px solid #c6a76a;
+            background: #0b1b2b; color: #f8f2e6;
+            box-shadow: -16px 0 48px #0007;
+        }
+        #blcProfileDrawer:not([open]) { display: none !important; }
+        #blcProfileDrawer::backdrop { background: #06101db3; }
+        #blcProfileDrawer .blc-drawer-bar {
+            position: sticky; top: 0; z-index: 20;
+            display: flex; flex-wrap: wrap; align-items: center;
+            justify-content: space-between; gap: 12px;
+            padding: 14px 20px; background: #152d46;
+            border-bottom: 1px solid #c6a76a;
+        }
+        #blcProfileDrawer .blc-drawer-title {
+            font-size: .85rem; font-weight: 800;
+            letter-spacing: .08em; color: #f2d28c;
+        }
+        #blcProfileDrawer .blc-drawer-close {
+            min-height: 44px; padding: 8px 14px;
+            border: 1px solid #d2b578; border-radius: 9px;
+            background: #243f59; color: #fff4d9;
+            cursor: pointer; font: inherit; font-weight: 700;
+        }
+        #blcProfileDrawer .blc-drawer-close:focus-visible {
+            outline: 3px solid #f2d28c; outline-offset: 3px;
+        }
+        #blcProfileDrawer #profileCard {
+            box-sizing: border-box; width: auto; max-width: none;
+            min-width: 0; margin: 16px;
+        }
+        #blcProfileDrawer .blc-drawer-notice {
+            flex-basis: 100%; padding: 12px 14px; border-radius: 9px;
+            background: #164e3e; color: #e0fff1; overflow-wrap: anywhere;
+        }
+        #blcProfileDrawer .blc-drawer-notice[data-error="true"] {
+            background: #642c39; color: #fff2f3;
+        }
+        #blcProfileDrawer .blc-drawer-notice[hidden] { display: none; }
+        @media (max-width: 640px) {
+            #blcProfileDrawer { width: 100vw; border-left: 0; }
+            #blcProfileDrawer #profileCard { margin: 8px; }
+            #blcProfileDrawer .blc-drawer-bar { padding: 10px 12px; }
+        }
+    `;
+    document.head.append(style);
+    const drawer = document.createElement('dialog');
+    drawer.id = 'blcProfileDrawer';
+    drawer.setAttribute('aria-labelledby', 'cardTitle');
+    const bar = document.createElement('div');
+    bar.className = 'blc-drawer-bar';
+    const title = document.createElement('span');
+    title.className = 'blc-drawer-title';
+    title.textContent = 'BRIGHT LIGHT · MEMBER PROFILE';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'blc-drawer-close';
+    close.textContent = 'Close profile ×';
+    close.autofocus = true;
+    close.addEventListener('click', () => {
+        selectedId = null;
+        closeProfileDrawer();
+    });
+    profileDrawerNotice = document.createElement('div');
+    profileDrawerNotice.className = 'blc-drawer-notice';
+    profileDrawerNotice.setAttribute('role', 'status');
+    profileDrawerNotice.setAttribute('aria-live', 'polite');
+    profileDrawerNotice.hidden = true;
+    bar.append(title, close, profileDrawerNotice);
+    card.before(drawer);
+    drawer.append(bar, card);
+    drawer.addEventListener('cancel', event => {
+        event.preventDefault();
+        selectedId = null;
+        closeProfileDrawer();
+    });
+    profileDrawer = drawer;
+    return drawer;
+}
+
+function showProfileDrawer(memberId) {
+    const drawer = ensureProfileDrawer();
+    const changed = profileDrawerMember !== memberId;
+    if (changed) {
+        profileDrawerMember = memberId;
+        profileDrawerNotice.hidden = true;
+        profileDrawerNotice.textContent = '';
+    }
+    if (!drawer.open) {
+        profileDrawerOrigin = document.activeElement;
+        profileDrawerScroll = { x: window.scrollX, y: window.scrollY };
+        document.documentElement.classList.add('blc-profile-drawer-open');
+        drawer.showModal();
+        drawer.scrollTop = 0;
+    } else if (changed) {
+        drawer.scrollTop = 0;
     }
 }
 
-// ====================================================
-// OPEN MEMBER PROFILE CARD
-// ====================================================
+function scrollProfileDrawerTo(element) {
+    if (!profileDrawer?.open || !element) return;
+    const bar = profileDrawer.querySelector('.blc-drawer-bar');
+    const top = profileDrawer.scrollTop + element.getBoundingClientRect().top -
+        profileDrawer.getBoundingClientRect().top - (bar?.offsetHeight || 0) - 12;
+    profileDrawer.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+}
+
+function closeProfileDrawer() {
+    ++activationVersion;
+    byId('profileCard').classList.add('hidden');
+    if (!profileDrawer?.open) return;
+    profileDrawer.close();
+    document.documentElement.classList.remove('blc-profile-drawer-open');
+    if (profileDrawerOrigin?.isConnected) {
+        profileDrawerOrigin.focus({ preventScroll: true });
+    } else if (byId('search')) {
+        byId('search').focus({ preventScroll: true });
+    }
+    if (profileDrawerScroll) {
+        window.scrollTo({ left: profileDrawerScroll.x, top: profileDrawerScroll.y, behavior: 'instant' });
+    }
+    profileDrawerMember = null;
+    profileDrawerOrigin = null;
+    profileDrawerScroll = null;
+    if (profileDrawerNotice) {
+        profileDrawerNotice.hidden = true;
+        profileDrawerNotice.textContent = '';
+    }
+}
+
+// Keep activation outcomes attached to the member and action that produced them.
+function showActivationOutcome(member, message, error = false) {
+    if (profileDrawer?.open && selectedId === member.id) {
+        profileDrawerNotice.textContent = displayName(member) + ' — ' + message;
+        profileDrawerNotice.dataset.error = String(error);
+        profileDrawerNotice.hidden = false;
+    } else {
+        notify(displayName(member) + ' — ' + message, error);
+    }
+}
 
 function openCard(id) {
 
@@ -607,29 +820,20 @@ function openCard(id) {
     const links = byId('cardLinks');
 
     links.replaceChildren();
-
-    // REQUEST PROFILE REVIEW
-
-    if (
-        typeof canInviteMembers !== 'undefined' &&
-        canInviteMembers &&
-        m.auth_user_id &&
-        m.membership_status === 'active'
-    ) {
-
-        links.append(
-            linkButton('Request Profile Review', () => {
-
-                window.location.href =
-                    'profile-review.html?member=' +
-                    encodeURIComponent(m.id);
-
-            })
-        );
-    }
-
-    // SPOUSE CONNECTION
-
+if (
+    typeof canInviteMembers !== 'undefined' &&
+    canInviteMembers &&
+    m.auth_user_id &&
+    m.membership_status === 'active'
+) {
+    links.append(
+        linkButton('Request Profile Review', () => {
+            window.location.href =
+                'profile-review.html?member=' +
+                encodeURIComponent(m.id);
+        })
+    );
+}
     const spouse = roster.find(
         x => x.id === m.spouse_member_id
     );
@@ -650,9 +854,8 @@ function openCard(id) {
             'Spouse',
             m.spouse_name_text || 'Not linked'
         );
-    }
 
-    // HOUSEHOLD CONNECTION
+    }
 
     const household = households.find(
         x => x.id === m.household_id
@@ -674,9 +877,8 @@ function openCard(id) {
             'Household',
             m.household_name_text || 'Not assigned'
         );
-    }
 
-    // LOAD EDIT FORM
+    }
 
     const form = byId('editForm');
 
@@ -697,6 +899,7 @@ function openCard(id) {
     ]) {
 
         form.elements[field].value = m[field] || '';
+
     }
 
     form.elements.new_household_name.value = '';
@@ -719,21 +922,15 @@ function openCard(id) {
 
     byId('householdMembers').replaceChildren();
 
-    // PRESERVE BIRTHDAY IMAGE MANAGEMENT
-
     if (typeof window.blcLoadBirthdayImage === 'function') {
+
         window.blcLoadBirthdayImage(id);
+
     }
 
-    byId('profileCard').scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-    });
-}
+    showProfileDrawer(m.id);
 
-// ====================================================
-// DISPLAY HOUSEHOLD MEMBERS
-// ====================================================
+}
 
 function showHousehold(id) {
 
@@ -777,6 +974,7 @@ function showHousehold(id) {
         );
 
         container.append(div);
+
     }
 
     if (!people.length) {
@@ -786,17 +984,12 @@ function showHousehold(id) {
             'Members',
             'No linked members currently loaded'
         );
+
     }
 
-    container.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest'
-    });
-}
+    scrollProfileDrawerTo(container);
 
-// ====================================================
-// CREATE OR SELECT HOUSEHOLD
-// ====================================================
+}
 
 async function householdFor(form) {
 
@@ -808,6 +1001,7 @@ async function householdFor(form) {
         return {
             id: form.elements.household_id.value || null
         };
+
     }
 
     if (name.length < 3 || name.length > 160) {
@@ -815,6 +1009,7 @@ async function householdFor(form) {
         throw new Error(
             'Household name must have 3–160 characters.'
         );
+
     }
 
     const match = households.find(
@@ -834,11 +1029,8 @@ async function householdFor(form) {
     if (error) throw error;
 
     return { id: data.id };
-}
 
-// ====================================================
-// ADMINISTRATIVE LOGIN
-// ====================================================
+}
 
 byId('loginForm').addEventListener('submit', async e => {
 
@@ -858,11 +1050,8 @@ byId('loginForm').addEventListener('submit', async e => {
     notify('Signed in.');
 
     await refreshAdmin();
-});
 
-// ====================================================
-// ADD NEW MEMBER
-// ====================================================
+});
 
 byId('addForm').addEventListener('submit', async e => {
 
@@ -886,6 +1075,7 @@ byId('addForm').addEventListener('submit', async e => {
 
             spouse_member_id:
                 form.elements.spouse_member_id.value || null
+
         };
 
         payload.honorific =
@@ -918,11 +1108,8 @@ byId('addForm').addEventListener('submit', async e => {
         notify(err.message, true);
 
     }
-});
 
-// ====================================================
-// UPDATE EXISTING MEMBER
-// ====================================================
+});
 
 byId('editForm').addEventListener('submit', async e => {
 
@@ -931,23 +1118,22 @@ byId('editForm').addEventListener('submit', async e => {
     if (!selectedId) return;
 
     const form = e.currentTarget;
+    const target = roster.find(x => x.id === selectedId);
 
     try {
 
         validateMinor(form);
 
-        const { id } = await householdFor(form);
-
-        const m = roster.find(x => x.id === selectedId);
+        const m = target;
+        if (!m) throw new Error('Select a member before saving.');
 
         const payload = {
 
             ...memberPayload(form),
 
-            household_id: id,
-
             spouse_member_id:
                 form.elements.spouse_member_id.value || null
+
         };
 
         payload.honorific =
@@ -964,6 +1150,9 @@ byId('editForm').addEventListener('submit', async e => {
             payload.mobile_unavailable = false;
         }
 
+        const { id } = await householdFor(form);
+        payload.household_id = id;
+
         const { error } = await client
             .from('blc_members')
             .update(payload)
@@ -971,7 +1160,7 @@ byId('editForm').addEventListener('submit', async e => {
 
         if (error) throw error;
 
-        notify(
+        showActivationOutcome(m,
             'Profile updated successfully. ' +
             'Spouse links are one-way until the other ' +
             'spouse profile is also linked.'
@@ -981,14 +1170,12 @@ byId('editForm').addEventListener('submit', async e => {
 
     } catch (err) {
 
-        notify(err.message, true);
+        if (target) showActivationOutcome(target, 'Profile update: ' + err.message, true);
+        else notify(err.message, true);
 
     }
-});
 
-// ====================================================
-// FORM AND NAVIGATION CONTROLS
-// ====================================================
+});
 
 attachMinorForm(byId('addForm'));
 attachMinorForm(byId('editForm'));
@@ -997,9 +1184,8 @@ byId('closeCard').addEventListener('click', () => {
 
     selectedId = null;
 
-    byId('profileCard').classList.add('hidden');
+    closeProfileDrawer();
 
-    returnToMemberSearch();
 });
 
 byId('search').addEventListener('input', renderMembers);
@@ -1014,19 +1200,18 @@ byId('signOut').addEventListener('click', async () => {
 
     selectedId = null;
 
-    byId('profileCard').classList.add('hidden');
+    closeProfileDrawer();
 
     notify('Signed out.');
 
     await refreshAdmin();
+
 });
 
-// ====================================================
-// ADD HOUSEHOLD MEMBER
-// ====================================================
-
 byId('addHouseholdMember').addEventListener(
+
     'click',
+
     () => {
 
         const member = roster.find(
@@ -1041,6 +1226,7 @@ byId('addHouseholdMember').addEventListener(
             );
 
             return;
+
         }
 
         if (!member.household_id) {
@@ -1052,6 +1238,7 @@ byId('addHouseholdMember').addEventListener(
             );
 
             return;
+
         }
 
         const household = households.find(
@@ -1066,6 +1253,7 @@ byId('addHouseholdMember').addEventListener(
             );
 
             return;
+
         }
 
         const form = byId('addForm');
@@ -1090,7 +1278,7 @@ byId('addHouseholdMember').addEventListener(
 
         selectedId = null;
 
-        byId('profileCard').classList.add('hidden');
+        closeProfileDrawer();
 
         form.scrollIntoView({
             behavior: 'smooth',
@@ -1107,8 +1295,11 @@ byId('addHouseholdMember').addEventListener(
             '. Complete the member information ' +
             'and select Add member.'
         );
+
     }
+
 );
+
 
 // ====================================================
 // MEMBER ACCOUNT ACTIVATION
@@ -1118,8 +1309,11 @@ byId('addHouseholdMember').addEventListener(
 async function activationRequest(body) {
 
     const { data, error } = await client.functions.invoke(
+
         'member-activation',
+
         { body }
+
     );
 
     if (error) {
@@ -1137,6 +1331,7 @@ async function activationRequest(body) {
             error.message ||
             'Activation request failed'
         );
+
     }
 
     if (data?.error) {
@@ -1146,11 +1341,8 @@ async function activationRequest(body) {
     }
 
     return data;
-}
 
-// ====================================================
-// MEMBER ACTIVATION ELIGIBILITY
-// ====================================================
+}
 
 function activationEligible(m) {
 
@@ -1163,9 +1355,7 @@ function activationEligible(m) {
         m.membership_status !== 'active' ||
 
         m.email_unavailable ||
-
         !(m.first_name || '').trim() ||
-
         !(m.last_name || '').trim() ||
 
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
@@ -1195,6 +1385,7 @@ function activationEligible(m) {
         );
 
         if (d > adult) return false;
+
     }
 
     return !roster.some(
@@ -1205,428 +1396,152 @@ function activationEligible(m) {
 
             (x.email || '').trim().toLowerCase() ===
             m.email.trim().toLowerCase()
+
     );
+
 }
+
 
 // ====================================================
 // INTELLIGENT MEMBER ACTIVATION STATUS
-// PHASE 6A - ACCOUNT RECOVERY
 // ====================================================
 
 async function refreshMemberActivation(m) {
-
     const version = ++activationVersion;
-
     const panel = byId('memberActivationPanel');
     const send = byId('sendMemberActivation');
     const cancel = byId('cancelMemberActivation');
     const checkbox = byId('memberActivationConfirm');
     const label = byId('memberActivationConfirmLabel');
     const status = byId('memberActivationStatus');
-
     panel.classList.toggle('hidden', !canInviteMembers);
-
     checkbox.checked = false;
-
     send.disabled = true;
     send.hidden = true;
     send.dataset.ready = 'no';
     send.dataset.action = '';
-
     label.hidden = true;
-
     cancel.hidden = true;
     cancel.disabled = activationBusy;
-
-    byId('memberActivationEmail').textContent =
-        'Email on file: ' +
-        (m.email || 'Not available');
-
-    status.textContent =
-        'Checking member account status…';
-
+    byId('memberActivationEmail').textContent = 'Email on file: ' + (m.email || 'Not available');
+    status.textContent = 'Checking member account status…';
     if (!canInviteMembers) return;
-
-    // ALREADY CONNECTED ACCOUNTS
-
     if (m.auth_user_id) {
-
-        status.textContent =
-            'Account linked. Member may sign in using existing credentials.';
-
+        status.textContent = 'Account linked. Member may sign in using existing credentials.';
         return;
     }
-
     try {
-
-        const result = await activationRequest({
-
-            action: 'status',
-
-            member_id: m.id
-
-        });
-
-        if (
-            version !== activationVersion ||
-            selectedId !== m.id
-        ) return;
-
-        const {
-
-            invitation,
-            account_status,
-            can_recover,
-            recovery_mode,
-            email_confirmed_at,
-            last_sign_in_at
-
-        } = result;
-
-        // MEMBER-FRIENDLY STATUS MESSAGES
-
+        const result = await activationRequest({action:'status',member_id:m.id});
+        if (version !== activationVersion || selectedId !== m.id) return;
+        const {invitation,account_status,can_recover,recovery_mode,email_confirmed_at,last_sign_in_at}=result;
         const messages = {
-
-            linked:
-                'Account linked. No invitation needed.',
-
-            new_account:
-                'Ready for individual account setup invitation.',
-
-            existing_verified:
-                'Existing verified account detected. Review the account-linking process.',
-
-            existing_unverified:
-                'Existing unverified account detected. Review the previous invitation.',
-
-            account_conflict:
-                'Authentication account conflict. Administrative review required.',
-
-            missing_email:
-                'Add an individual email address before activation.',
-
-            invalid_email:
-                'Correct the email address on file.',
-
-            missing_name:
-                'Save first and last names before inviting.',
-
-            shared_email:
-                'This email is shared with another profile. Review required.',
-
-            inactive:
-                'Only active members are eligible for account activation.',
-
-            minor:
-                'Guardian account workflow required.',
-
-            adult_verification_required:
-                'Review eligibility with church administration.'
-
+            linked:'Account linked. No invitation needed.',
+            new_account:'Ready for individual account setup invitation.',
+            existing_verified:'Existing verified account detected. Review the account-linking process.',
+            existing_unverified:'Existing unverified account detected. Review the previous invitation.',
+            account_conflict:'Authentication account conflict. Administrative review required.',
+            missing_email:'Add an individual email address before activation.',
+            invalid_email:'Correct the email address on file.',
+            missing_name:'Save first and last names before inviting.',
+            shared_email:'This email is shared with another profile. Review required.',
+            inactive:'Only active members are eligible for account activation.',
+            minor:'Guardian account workflow required.',
+            adult_verification_required:'Review eligibility with church administration.'
         };
-
-        const active = invitation &&
-            ['prepared', 'sent'].includes(
-                invitation.status
-            );
-
-        let message =
-            messages[account_status] ||
-            'Account status unavailable. Administrative review required.';
-
-        // PREVENT DUPLICATE REQUESTS
-
-        if (invitation?.status === 'prepared') {
-
-            status.textContent =
-                'Invitation preparation pending. Review before sending again.';
-
+        const active=invitation && ['prepared','sent'].includes(invitation.status);
+        let message=messages[account_status] || 'Account status unavailable. Administrative review required.';
+        if(invitation?.status==='prepared') {
+            status.textContent='Invitation preparation pending. Review before sending again.';
             return;
         }
-
-        if (account_status === 'linked') {
-
-            status.textContent = messages.linked;
-
-            return;
-        }
-
-        // ============================================
-        // RECOVERY FOR PREVIOUSLY INVITED MEMBERS
-        // ============================================
-
-        if (
-
-            can_recover === true &&
-
-            ['new_window', 'refresh_link']
-                .includes(recovery_mode)
-
-        ) {
-
+        if(account_status==='linked') {status.textContent=messages.linked;return;}
+        if(can_recover===true && ['new_window','refresh_link'].includes(recovery_mode)) {
             message = email_confirmed_at
-
                 ? 'Email verified; membership setup is incomplete. Send a fresh secure link to resume.'
-
                 : 'Previously invited; email verification is incomplete. Send a fresh secure link.';
-
-            send.textContent = email_confirmed_at
-
-                ? 'Resume Account Setup'
-
-                : 'Resend Activation Email';
-
-            send.dataset.action = 'recover';
-
-        } else if (
-
-            account_status === 'new_account' &&
-            !active
-
-        ) {
-
-            send.textContent = 'Send Activation Email';
-
-            send.dataset.action = 'send';
-
-        } else if (
-
-            active &&
-            invitation.status === 'sent'
-
-        ) {
-
-            message =
-                'Invitation sent. Recovery is not currently available; review the account before resending.';
-
+            send.textContent=email_confirmed_at?'Resume Account Setup':'Resend Activation Email';
+            send.dataset.action='recover';
+        } else if(account_status==='new_account' && !active) {
+            send.textContent='Send Activation Email';
+            send.dataset.action='send';
+        } else if(active && invitation.status==='sent') {
+            message='Invitation sent. Recovery is not currently available; review the account before resending.';
         }
-
-        // ============================================
-        // DISPLAY INVITATION AND ACTIVATION HISTORY
-        // ============================================
-
-        if (invitation) {
-
-            message +=
-                ' Previous invitation: ' +
-                invitation.status + '.';
-
-            if (invitation.expires_at) {
-
-                message +=
-                    ' Church activation deadline: ' +
-
-                    new Date(
-                        invitation.expires_at
-                    ).toLocaleString() + '.';
-
-            }
-
-            if (invitation.first_preview_at) {
-
-                message +=
-                    ' Setup form opened: ' +
-
-                    new Date(
-                        invitation.first_preview_at
-                    ).toLocaleString() + '.';
-
-            }
-
-            if (invitation.last_link_sent_at) {
-
-                message +=
-                    ' Latest link requested successfully: ' +
-
-                    new Date(
-                        invitation.last_link_sent_at
-                    ).toLocaleString() + '.';
-
-            }
+        if(invitation) {
+            message += ' Previous invitation: ' + invitation.status + '.';
+            if(invitation.expires_at) message += ' Church activation deadline: ' + new Date(invitation.expires_at).toLocaleString() + '.';
+            if(invitation.first_preview_at) message += ' Setup form opened: ' + new Date(invitation.first_preview_at).toLocaleString() + '.';
+            if(invitation.last_link_sent_at) message += ' Latest link requested successfully: ' + new Date(invitation.last_link_sent_at).toLocaleString() + '.';
         }
-
-        if (last_sign_in_at) {
-
-            message +=
-                ' Last recorded sign-in: ' +
-
-                new Date(
-                    last_sign_in_at
-                ).toLocaleString() + '.';
-
+        if(last_sign_in_at) message += ' Last recorded sign-in: ' + new Date(last_sign_in_at).toLocaleString() + '.';
+        if(send.dataset.action && !activationEligible(m)) {
+            message += ' Verify this member’s eligibility and individual email before continuing.';
+            send.dataset.action='';
         }
-
-        // FINAL LOCAL ELIGIBILITY CHECK
-
-        if (
-            send.dataset.action &&
-            !activationEligible(m)
-        ) {
-
-            message +=
-                ' Verify this member’s eligibility and individual email before continuing.';
-
-            send.dataset.action = '';
+        status.textContent=message;
+        cancel.hidden=invitation?.status!=='sent';
+        if(send.dataset.action) {
+            send.hidden=false;
+            label.hidden=false;
+            send.dataset.ready='yes';
         }
-
-        status.textContent = message;
-
-        cancel.hidden =
-            invitation?.status !== 'sent';
-
-        if (send.dataset.action) {
-
-            send.hidden = false;
-
-            label.hidden = false;
-
-            send.dataset.ready = 'yes';
-        }
-
-    } catch (e) {
-
-        if (
-
-            version === activationVersion &&
-            selectedId === m.id
-
-        ) {
-
-            status.textContent = e.message;
-
-            send.disabled = true;
-            send.hidden = true;
-
-            send.dataset.ready = 'no';
-            send.dataset.action = '';
-
+    } catch(e) {
+        if(version===activationVersion && selectedId===m.id) {
+            status.textContent=e.message;
+            send.disabled=true;
+            send.hidden=true;
+            send.dataset.ready='no';
+            send.dataset.action='';
         }
     }
 }
 
-// ====================================================
-// ACTIVATION CONFIRMATION
-// ====================================================
+byId('memberActivationConfirm').addEventListener('change', () => {
+    byId('sendMemberActivation').disabled = activationBusy ||
+        !byId('memberActivationConfirm').checked ||
+        byId('sendMemberActivation').dataset.ready !== 'yes';
+});
 
-byId('memberActivationConfirm').addEventListener(
-    'change',
-    () => {
-
-        byId('sendMemberActivation').disabled =
-
-            activationBusy ||
-
-            !byId('memberActivationConfirm').checked ||
-
-            byId('sendMemberActivation')
-                .dataset.ready !== 'yes';
-
-    }
-);
-
-// ====================================================
-// SEND OR RECOVER MEMBER ACTIVATION EMAIL
-// ====================================================
-
-byId('sendMemberActivation').addEventListener(
-    'click',
-    async () => {
-
-        const m = roster.find(
-            x => x.id === selectedId
-        );
-
-        const send = byId('sendMemberActivation');
-
-        const action = send.dataset.action;
-
-        if (
-
-            activationBusy ||
-
-            !canInviteMembers ||
-
-            !activationEligible(m) ||
-
-            !byId('memberActivationConfirm').checked ||
-
-            send.dataset.ready !== 'yes' ||
-
-            !['send', 'recover'].includes(action)
-
-        ) return;
-
-        if (!confirm(
-
-            (
-                action === 'recover'
-
-                ? 'Send a fresh secure account setup link to '
-
-                : 'Send a secure account setup invitation to '
-            ) +
-
-            m.email +
-
-            '? Confirm that this is the member’s individual email and applicable guardian authorization has been verified.'
-
-        )) return;
-
-        activationBusy = true;
-
-        send.disabled = true;
-
-        try {
-
-            await activationRequest({
-
-                action,
-
-                member_id: m.id,
-
-                expected_email: m.email,
-
-                email_and_guardian_confirmed: true
-
-            });
-
-            notify(
-
-                action === 'recover'
-
-                ? 'Fresh activation link request accepted by the email provider.'
-
-                : 'Account setup invitation submitted to the email provider.'
-
-            );
-
-        } catch (e) {
-
-            notify(e.message, true);
-
-        } finally {
-
-            activationBusy = false;
-
-            const current = roster.find(
-                x => x.id === selectedId
-            );
-
-            if (current && canInviteMembers) {
-
-                await refreshMemberActivation(current);
-
-            }
+byId('sendMemberActivation').addEventListener('click', async () => {
+    const m=roster.find(x=>x.id===selectedId);
+    const send=byId('sendMemberActivation');
+    const action=send.dataset.action;
+    if(activationBusy || !canInviteMembers || !activationEligible(m) ||
+       !byId('memberActivationConfirm').checked || send.dataset.ready!=='yes' ||
+       !['send','recover'].includes(action)) return;
+    if(!confirm((action==='recover'?'Send a fresh secure account setup link to ':'Send a secure account setup invitation to ')+m.email+'? Confirm that this is the member’s individual email and applicable guardian authorization has been verified.')) return;
+    activationBusy=true;
+    if (profileDrawerNotice) profileDrawerNotice.hidden = true;
+    send.disabled=true;
+    try {
+        const latest = await activationRequest({ action: 'status', member_id: m.id });
+        const validRecovery = latest.can_recover === true &&
+            ['new_window', 'refresh_link'].includes(latest.recovery_mode);
+        const activeInvitation = ['prepared', 'sent'].includes(latest.invitation?.status);
+        const validInitial = latest.account_status === 'new_account' && !activeInvitation && !validRecovery;
+        if ((action === 'recover' && !validRecovery) || (action === 'send' && !validInitial)) {
+            throw new Error('Account status changed. Review the refreshed recovery controls before sending.');
         }
+        const result = await activationRequest({action,member_id:m.id,expected_email:m.email,email_and_guardian_confirmed:true});
+        if (result?.sent !== true) throw new Error('Email request could not be confirmed. Check invitation history before retrying.');
+        showActivationOutcome(m, action==='recover'?'Fresh activation link request accepted by the email provider.':'Account setup invitation submitted to the email provider.');
+    } catch(e) {
+        showActivationOutcome(m, (action === 'recover' ? 'Recovery request: ' : 'Initial invitation: ') + e.message, true);
+    } finally {
+        activationBusy=false;
+        const current=roster.find(x=>x.id===selectedId);
+        if(current && canInviteMembers) await refreshMemberActivation(current);
     }
-);
+});
 
 // ====================================================
 // CANCEL MEMBER ACTIVATION INVITATION
 // ====================================================
 
 byId('cancelMemberActivation').addEventListener(
+
     'click',
+
     async () => {
 
         const m = roster.find(
@@ -1661,13 +1576,11 @@ byId('cancelMemberActivation').addEventListener(
 
             });
 
-            notify(
-                'Invitation cancelled. The membership record remains unchanged.'
-            );
+            showActivationOutcome(m, 'Invitation cancelled. The membership record remains unchanged.');
 
         } catch (e) {
 
-            notify(e.message, true);
+            showActivationOutcome(m, 'Cancellation: ' + e.message, true);
 
         } finally {
 
@@ -1680,12 +1593,18 @@ byId('cancelMemberActivation').addEventListener(
                 await refreshMemberActivation(m);
 
             }
+
         }
+
     }
+
 );
+
 
 // ====================================================
 // INITIALIZE MEMBER MANAGEMENT
 // ====================================================
 
 refreshAdmin();
+
+

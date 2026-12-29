@@ -385,7 +385,14 @@ if (
       '♧'
     )
   );
-
+links.append(
+  makeCard(
+    'SMS Enrollment Center',
+    'Record member SMS authorizations and synchronize eligible contacts with SlickText.',
+    'sms-enrollment.html',
+    '✓'
+  )
+);
 }
       
       // ==========================================

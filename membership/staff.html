@@ -47,15 +47,41 @@
         <label>
             Authorized User ID
 
-            <input
-                id="givelifyTargetUser"
-                type="text"
-                placeholder="Enter the user's Supabase UUID"
-                autocomplete="off"
-                required
-            >
+         
+<label for="financialMemberSearch">
+    Search Church Members
+</label>
 
-        </label>
+<input
+    id="financialMemberSearch"
+    type="search"
+    placeholder="Search by name or member ID"
+    autocomplete="off"
+>
+
+<label for="givelifyTargetUser">
+    Select Member
+</label>
+
+<select id="givelifyTargetUser" required>
+    <option value="">
+        Select a church member
+    </option>
+</select>
+
+<p id="financialMemberNote"
+   role="status"
+   aria-live="polite">
+    Loading member accounts...
+</p>
+
+<button
+    id="refreshFinancialMembers"
+    type="button"
+    class="secondary">
+    Refresh Member List
+</button>
+
 
         <div class="row">
 

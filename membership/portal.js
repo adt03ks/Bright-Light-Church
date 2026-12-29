@@ -393,6 +393,14 @@ links.append(
     '✓'
   )
 );
+links.append(
+  makeCard(
+    'Communication Automations',
+    'Manage automated church messages, transmission history, and individual automation settings.',
+    'communication-automations.html',
+    '⚙'
+  )
+);
 }
       
       // ==========================================

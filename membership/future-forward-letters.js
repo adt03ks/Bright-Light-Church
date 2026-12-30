@@ -45,7 +45,7 @@ function signatureParagraph(p){return /^(?:Pastor |First Lady |With gratitude,)/
 // Saved letters remain unchanged in the database. A missing contact block
 // receives the existing generator's standard contact information at print time.
 function ensureLetterPhone(text){
-  let body=String(text??'').replace(/\r\n?/g,'\n').trim();
+  let body=String(text??'').replace(/\r\n?/g,'\n').replace(/thelight(?:anoac|anahuac)@gmail\.com/gi,'thelightanahuac@gmail.com').trim();
   const email=/(thelight(?:anoac|anahuac)@gmail\.com)(?:[ \t]*\n[ \t]*|[ \t]+)(?:\(?409\)?[- .\t]*800[- .\t]*6159)[ \t]*(?=\n|$)/i;
   if(email.test(body)) return body.replace(email,(_,address)=>address+'\n'+ffLetterPhone);
   const emailLine=/(thelight(?:anoac|anahuac)@gmail\.com)[ \t]*(?=\n|$)/i;
@@ -92,13 +92,31 @@ window.addEventListener('afterprint',clearPrint);
 // Device-local envelope settings: store only physical offsets and the church's public mailing address.
 const windowDefaults={rx:.60,ry:.60,rw:2.80,rh:.75,tx:.60,ty:2.10,tw:3.35,th:1.05};
 const windowKeys=Object.keys(windowDefaults),windowStorage='blc-ff-envelope-settings-v1';
-function applyWindowSettings(values){for(const k of windowKeys)$('window-'+k).value=values[k]??windowDefaults[k];$('window-return').value=typeof values.returnAddress==='string'?values.returnAddress:'';}
+const defaultChurchReturnAddress = [
+    'Bright Light Church',
+    'P.O. Box 1281',
+    'Anahuac, Texas 77514'
+].join('\n');
+
+function applyWindowSettings(values) {
+    values = values || {};
+    for (const k of windowKeys) {
+        $('window-' + k).value = values[k] ?? windowDefaults[k];
+    }
+    const savedAddress = typeof values.returnAddress === 'string'
+        ? values.returnAddress.trim() : '';
+    // Replace only the previously supplied incorrect default, not custom addresses.
+    const oldDefault = /^bright light church\s+513 fm 2041\s+anahuac,\s*(?:tx|texas) 77514$/i;
+    $('window-return').value = savedAddress && !oldDefault.test(savedAddress)
+        ? values.returnAddress
+        : defaultChurchReturnAddress;
+}
 function readWindowSettings(requireReturn=false){const a={};for(const k of windowKeys){const input=$('window-'+k);if(input.value===''||!input.checkValidity())throw new Error('Enter a valid value for each window measurement.');a[k]=Number(input.value);}for(const k of ['r','t']){if(a[k+'x']+a[k+'w']>8.25||a[k+'y']+a[k+'h']>11/3)throw new Error('Each address area must fit inside the top third of the sheet and printable page width.');}if(a.ry<a.ty+a.th&&a.ty<a.ry+a.rh&&a.rx<a.tx+a.tw&&a.tx<a.rx+a.rw)throw new Error('Return and recipient address areas must not overlap.');a.returnAddress=str($('window-return').value);if(requireReturn&&(a.returnAddress.split(/\n/).filter(x=>str(x)).length<3||/\[|\]/.test(a.returnAddress)))throw new Error('Enter the complete official church return address (at least three lines) before printing real letters.');return a;}
 try{applyWindowSettings(JSON.parse(localStorage.getItem(windowStorage)||'{}'));}catch(e){applyWindowSettings({});}
 $('window-save').onclick=()=>run(async()=>{const a=readWindowSettings(true);try{localStorage.setItem(windowStorage,JSON.stringify(a));}catch(e){throw new Error('This browser cannot save settings. Keep the page open or enter them again next time.');}msg('Envelope settings saved on this device. Always test alignment on your printer.');});
 $('window-reset').onclick=()=>{const addr=$('window-return').value;applyWindowSettings({returnAddress:addr});msg('Estimated window positions restored. Save settings if desired.');};
 function addressBlock(text,a,k,test){const box=el('div',undefined,'window-address'+(test?' window-test-box':''));for(const [prop,code] of [['left','x'],['top','y'],['width','w'],['height','h']])box.style[prop]=`${a[k+code]}in`;box.append(el('div',text,'window-address-text'));return box;}
-function reversePage(a,recipient,test=false){const page=el('section',undefined,'window-page window-reverse');page.append(addressBlock(a.returnAddress||'Bright Light Church\n123 Example Street\nAnahuac, TX 77514',a,'r',test),addressBlock(recipient,a,'t',test));if(test){const folds=el('div',undefined,'window-folds');folds.append(el('div','Fold line · 3⅔ inches','fold-one'),el('div','Fold line · 7⅓ inches','fold-two'));page.append(folds,el('div','REVERSE · SAMPLE ONLY — DO NOT MAIL','window-test-mark'));}return page;}
+function reversePage(a,recipient,test=false){const page=el('section',undefined,'window-page window-reverse');page.append(addressBlock(a.returnAddress||defaultChurchReturnAddress,a,'r',test),addressBlock(recipient,a,'t',test));if(test){const folds=el('div',undefined,'window-folds');folds.append(el('div','Fold line · 3⅔ inches','fold-one'),el('div','Fold line · 7⅓ inches','fold-two'));page.append(folds,el('div','REVERSE · SAMPLE ONLY — DO NOT MAIL','window-test-mark'));}return page;}
 function frontPage(h){const page=el('section',undefined,'window-page window-front');page.append(letterArticle(h,false));return page;}
 function verifyWindowFit(area){document.body.classList.add('window-measure');try{const failures=[];for(const page of area.querySelectorAll('.window-front')){const content=page.querySelector('.printed-letter');if(content&&(content.scrollHeight>content.clientHeight+1||content.scrollWidth>content.clientWidth+1))failures.push('A letter exceeds one front page. Shorten the draft or use standard letter printing.');}for(const box of area.querySelectorAll('.window-address')){const text=box.firstElementChild;if(text.scrollHeight>box.clientHeight+1||text.scrollWidth>box.clientWidth+1)failures.push('An address does not fit its window area. Adjust measurements or shorten the address without losing required mailing information.');}if(failures.length)throw new Error([...new Set(failures)].join('\n'));}finally{document.body.classList.remove('window-measure');}}
 async function launchWindowPrint(pages,v){clearPrint();const area=$('print-area');area.append(...pages);try{await waitForLetterAssets(area);current(v);verifyWindowFit(area);}catch(e){clearPrint();throw e;}const style=el('style','@media print { @page { size: letter; margin: 0; } }');style.id='ff-label-page-style';document.head.append(style);document.body.classList.add('windows-mode');window.print();}
@@ -115,3 +133,6 @@ $('print').onclick=()=>run(async v=>{const rows=selectedHistory();if(!confirm(`P
 $('labels').onclick=()=>run(async v=>{const rows=selectedHistory(),start=Number($('label-start').value);if(!Number.isInteger(start)||start<1||start>30)throw new Error('Enter a starting label position from 1 to 30.');const fresh=await all(()=>db.from('blc_ff_letter_business_choices').select('*').eq('campaign_id',campaign.id).order('business_id'));current(v);const chosen=[],seen=new Set();for(const h of rows){const b=fresh.find(x=>x.business_id===h.business_id);if(!b||!completeAddress(b)||str(h.recipient_mailing_address)!==str(addr(b))||seen.has(h.business_id))continue;seen.add(h.business_id);chosen.push(h);}if(!chosen.length)throw new Error('No selected letters have a complete, current address and an eligible business.');if(!confirm(`Print ${chosen.length} label(s)? ${rows.length-chosen.length} selected records skipped (duplicate, ineligible, incomplete or changed address).`))return;clearPrint();printLabels(chosen,start);});
 $('refresh').onclick=()=>{if(confirmDiscard())run(()=>load(campaign.id));};$('campaign').onchange=()=>{const id=$('campaign').value;if(confirmDiscard())run(()=>load(id));else $('campaign').value=campaign.id;};
 (async()=>{try{$('login').href=cfg.login||'login.html';if(!cfg.url||!cfg.key||!window.supabase)throw new Error('Configure the existing directory connection first.');db=window.supabase.createClient(cfg.url,cfg.key,{auth:cfg.authOptions||{}});window.FutureForwardNavigation?.connect(db);db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(userId&&session?.user?.id&&session.user.id!==userId)){clear();msg('Session ended or changed. Sign in again.');}});await load();}catch(e){clear();msg(e.message);}})();
+
+
+

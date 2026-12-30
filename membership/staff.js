@@ -271,3 +271,270 @@ if (
   refresh();
 
 })();
+
+// ====================================================
+// FINANCIAL ACCESS — MEMBER NAME SELECTOR
+// ====================================================
+
+(() => {
+    'use strict';
+
+    let financialMembers = [];
+    let requestVersion = 0;
+    let activeUser = null;
+
+    const el = id => document.getElementById(id);
+
+    function memberLabel(m) {
+
+        const name = [
+            m.first_name,
+            m.last_name
+        ].filter(Boolean).join(' ');
+
+        const number = String(
+            m.member_number ?? ''
+        ).padStart(6, '0');
+
+        const status =
+            m.membership_status === 'active'
+                ? ''
+                : ` — ${m.membership_status}`;
+
+        return `${name} — BLC-${number}${status}`;
+    }
+
+    function renderFinancialMembers() {
+
+        const select = el('givelifyTargetUser');
+
+        const search = el('financialMemberSearch')
+            .value.trim().toLowerCase();
+
+        select.replaceChildren(
+            new Option('Select a church member', '')
+        );
+
+        const filtered = financialMembers.filter(m =>
+            memberLabel(m)
+                .toLowerCase()
+                .includes(search)
+        );
+
+        for (const member of filtered) {
+
+            select.add(
+                new Option(
+                    memberLabel(member),
+                    member.auth_user_id
+                )
+            );
+
+        }
+
+        select.disabled = filtered.length === 0;
+
+        el('financialMemberNote').textContent =
+            filtered.length
+                ? `${filtered.length} linked member accounts available.`
+                : 'No matching linked member accounts.';
+
+    }
+
+    async function loadFinancialMembers() {
+
+        const version = ++requestVersion;
+
+        const select = el('givelifyTargetUser');
+        const note = el('financialMemberNote');
+
+        if (!select || !note) return;
+
+        financialMembers = [];
+
+        select.replaceChildren(
+            new Option('Loading members...', '')
+        );
+
+        select.disabled = true;
+
+        note.textContent = 'Checking authorization...';
+
+        try {
+
+            const {
+                data: { user },
+                error: authError
+            } = await client.auth.getUser();
+
+            if (authError || !user) {
+                throw new Error('Please sign in.');
+            }
+
+            activeUser = user.id;
+
+            const { data: staff, error: roleError } =
+                await client
+                    .from('blc_staff_roles')
+                    .select('role')
+                    .eq('auth_user_id', user.id)
+                    .maybeSingle();
+
+            if (
+                roleError ||
+                !staff ||
+                !['admin', 'super_admin']
+                    .includes(staff.role)
+            ) {
+                throw new Error(
+                    'Administrator authorization required.'
+                );
+            }
+
+            const { data: permission, error: permError } =
+                await client
+                    .from('blc_staff_permissions')
+                    .select('permission')
+                    .eq('auth_user_id', user.id)
+                    .eq('permission', 'members_view')
+                    .maybeSingle();
+
+            if (permError || !permission) {
+                throw new Error(
+                    'Member directory viewing permission is required.'
+                );
+            }
+
+            const members = [];
+            const pageSize = 100;
+
+            for (let offset = 0; ; offset += pageSize) {
+
+                const { data, error } = await client
+                    .from('blc_members')
+                    .select(`
+                        id,
+                        member_number,
+                        first_name,
+                        last_name,
+                        membership_status,
+                        auth_user_id
+                    `)
+                    .not('auth_user_id', 'is', null)
+                    .order('id')
+                    .range(offset, offset + pageSize - 1);
+
+                if (error) throw error;
+
+                if (version !== requestVersion) return;
+
+                members.push(...(data || []));
+
+                if (!data || data.length < pageSize) break;
+
+            }
+
+            const current = await client.auth.getUser();
+
+            if (version !== requestVersion) return;
+
+            if (
+                current.error ||
+                current.data?.user?.id !== user.id
+            ) {
+                throw new Error('Session changed. Sign in again.');
+            }
+
+            const collator = new Intl.Collator(
+                'en-US',
+                { sensitivity: 'base', numeric: true }
+            );
+
+            financialMembers = members.sort((a, b) =>
+                collator.compare(
+                    a.last_name || '',
+                    b.last_name || ''
+                ) ||
+                collator.compare(
+                    a.first_name || '',
+                    b.first_name || ''
+                )
+            );
+
+            renderFinancialMembers();
+
+        } catch (error) {
+
+            if (version !== requestVersion) return;
+
+            financialMembers = [];
+
+            select.replaceChildren(
+                new Option('Members unavailable', '')
+            );
+
+            select.disabled = true;
+
+            note.textContent = error.message;
+
+        }
+
+    }
+
+    function initializeFinancialMembers() {
+
+        const search = el('financialMemberSearch');
+        const refresh = el('refreshFinancialMembers');
+
+        if (!search || !el('givelifyTargetUser')) return;
+
+        search.addEventListener(
+            'input',
+            renderFinancialMembers
+        );
+
+        refresh?.addEventListener(
+            'click',
+            loadFinancialMembers
+        );
+
+        client.auth.onAuthStateChange((event, session) => {
+
+            if (event === 'SIGNED_OUT') {
+
+                ++requestVersion;
+                activeUser = null;
+                financialMembers = [];
+
+                renderFinancialMembers();
+
+            } else if (
+                event === 'SIGNED_IN' &&
+                session?.user?.id !== activeUser
+            ) {
+
+                setTimeout(loadFinancialMembers, 0);
+
+            }
+
+        });
+
+        loadFinancialMembers();
+
+    }
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            initializeFinancialMembers,
+            { once: true }
+        );
+
+    } else {
+
+        initializeFinancialMembers();
+
+    }
+
+})();

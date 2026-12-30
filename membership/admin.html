@@ -198,6 +198,80 @@
     </small>
 </label><label>Email<input name="email" type="email"></label><label>Phone<input name="phone"></label><label>Birth date<input name="date_of_birth" type="date"></label><label>Wedding anniversary<input name="anniversary_date" type="date"></label><label class="minor-checkbox"><input name="minor_confirm" type="checkbox"> Minor (under 18)<small>Derived from birth date; automatically removed at 18.</small></label><label>Street address<input name="street_address"></label><label>City<input name="city"></label><label>State<input name="state"></label><label>Postal code<input name="postal_code"></label><label>Spouse name (unlinked)<input name="spouse_name_text"></label><label>Spouse member profile<select name="spouse_member_id" id="editSpouse"><option value="">Not linked</option></select></label><label>Household<select name="household_id" id="editHousehold"><option value="">Unassigned</option></select></label><label>New household name<input name="new_household_name" placeholder="Cornelius Brown Household"></label></div><button type="submit">Save changes</button></form>
 
+<div data-birthday-manager-link
+     hidden
+     style="margin:20px 0;">
+
+    <a href="birthday-manager.html"
+       style="
+           display:flex;
+           align-items:center;
+           gap:18px;
+           padding:24px;
+           border:1px solid #bfa467;
+           border-radius:14px;
+           background:linear-gradient(
+               135deg,#102438,#203b55
+           );
+           color:#ffffff;
+           text-decoration:none;
+           box-shadow:0 5px 18px #00000012;
+       ">
+
+        <span aria-hidden="true"
+              style="font-size:34px;">
+            🎂
+        </span>
+
+        <span style="flex:1;">
+
+            <small style="
+                display:block;
+                color:#e3c68a;
+                letter-spacing:1.5px;
+                font-size:10px;
+                font-weight:700;
+                margin-bottom:8px;
+            ">
+                CELEBRATING EVERY GENERATION
+            </small>
+
+            <strong style="
+                display:block;
+                font-size:20px;
+                color:#ffffff;
+                margin-bottom:8px;
+            ">
+                Birthday &amp; Recognition Manager
+            </strong>
+
+            <span style="
+                display:block;
+                color:#dce5ef;
+                font-size:14px;
+                line-height:1.6;
+            ">
+                Manage adult and youth birthday
+                recognition, guardian authorizations,
+                approved images and public
+                announcements.
+            </span>
+
+            <span style="
+                display:block;
+                color:#e3c68a;
+                font-weight:700;
+                margin-top:12px;
+            ">
+                Open Birthday Manager &rarr;
+            </span>
+
+        </span>
+
+    </a>
+
+</div>
+
 <!-- BIRTHDAY ANNOUNCEMENT MANAGEMENT -->
 
 <style>

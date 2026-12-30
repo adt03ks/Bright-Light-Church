@@ -361,3 +361,233 @@
  [data-blc-global-footer-ready] .footer-grid {grid-template-columns:1fr;}
  [data-blc-global-footer-ready] .footer-bottom {justify-content:center;text-align:center;}
 }
+/* ==================================================
+   BRIGHT LIGHT CHURCH
+   OFFICIAL SEAL & GLOBAL HEADER ALIGNMENT
+   ================================================== */
+
+[data-blc-global-header-ready] {
+  background: #f5f1e6 !important;
+  color: #0c1b2a;
+  padding: 0 !important;
+  border-bottom: 1px solid #c8a46a;
+}
+
+/* NAVY ANNOUNCEMENT BAR */
+
+[data-blc-global-header-ready] .topline {
+  background: #081522;
+  color: #e4c58d;
+  min-height: 40px;
+  padding: 10px 2.5% !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+/* MAIN IVORY HEADER */
+
+[data-blc-global-header-ready] .nav-wrap {
+  width: 100%;
+  max-width: none;
+  min-height: 104px;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: 12px 3% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 24px;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* REMOVE LEGACY LOGO BACKGROUND */
+
+[data-blc-global-header-ready]
+.nav-wrap a.brand.blc-seal-brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start;
+  background: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  flex: 0 1 auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 14px;
+  text-decoration: none;
+}
+
+/* RESTORE ELEMENTS HIDDEN BY OLD LOGO CSS */
+
+[data-blc-global-header-ready]
+.nav-wrap a.brand.blc-seal-brand > * {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  white-space: normal !important;
+}
+
+/* OFFICIAL CHURCH SEAL */
+
+[data-blc-global-header-ready]
+.nav-wrap .brand > img.blc-church-seal {
+  display: block;
+  width: 76px !important;
+  height: 76px !important;
+  flex-shrink: 0;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* GOLD DIVIDER */
+
+[data-blc-global-header-ready]
+.nav-wrap .brand > .blc-brand-divider {
+  display: block;
+  width: 1px !important;
+  height: 54px !important;
+  background: #b58b42;
+  flex-shrink: 0;
+}
+
+/* CHURCH WORDMARK */
+
+[data-blc-global-header-ready]
+.blc-brand-wordmark {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-blc-global-header-ready]
+.blc-brand-wordmark strong {
+  display: block;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  color: #0c1b2a !important;
+  white-space: nowrap;
+}
+
+[data-blc-global-header-ready]
+.blc-brand-wordmark strong b {
+  color: #ab8139;
+  font-weight: 800;
+}
+
+/* CHURCH SLOGAN */
+
+[data-blc-global-header-ready]
+.blc-brand-wordmark small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #0c1b2a !important;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .27em;
+  white-space: nowrap;
+}
+
+[data-blc-global-header-ready]
+.blc-brand-wordmark small::before,
+
+[data-blc-global-header-ready]
+.blc-brand-wordmark small::after {
+  content: "";
+  height: 1px;
+  background: #b58b42;
+  flex: 1;
+}
+
+/* NAVIGATION BUTTON */
+
+[data-blc-global-header-ready] .menu-toggle {
+  align-self: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 50px;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #0c1b2a !important;
+  background: transparent;
+  border: 1px solid #b58b42;
+  border-radius: 7px;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+[data-blc-global-header-ready] #main-nav > a {
+  color: #0c1b2a;
+}
+
+/* TABLET & MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+
+  [data-blc-global-header-ready] .nav-wrap {
+    min-height: 82px;
+    padding: 10px 16px !important;
+    gap: 12px;
+  }
+
+  [data-blc-global-header-ready]
+  .nav-wrap .brand > img.blc-church-seal {
+    width: 54px !important;
+    height: 54px !important;
+  }
+
+  [data-blc-global-header-ready]
+  .nav-wrap a.brand.blc-seal-brand {
+    gap: 9px;
+  }
+
+  [data-blc-global-header-ready]
+  .nav-wrap .brand > .blc-brand-divider {
+    height: 38px !important;
+  }
+
+  [data-blc-global-header-ready]
+  .blc-brand-wordmark strong {
+    font-size: clamp(12px, 3.1vw, 21px);
+  }
+
+  [data-blc-global-header-ready]
+  .blc-brand-wordmark small {
+    font-size: 7px;
+    letter-spacing: .12em;
+    gap: 5px;
+  }
+
+  [data-blc-global-header-ready] .menu-toggle {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+  }
+
+  [data-blc-global-header-ready] .topline {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    font-size: 9px;
+    gap: 4px 12px;
+  }
+}

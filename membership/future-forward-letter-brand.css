@@ -1,0 +1,20 @@
+/* Future Forward official print letterhead — load after the existing letters stylesheet. */
+.letter-brand.ff-letter-brand {
+  display:grid; grid-template-columns: .96in minmax(0,1fr) .96in;
+  align-items:center; column-gap:.13in; text-align:center;
+  break-inside:avoid; page-break-inside:avoid;
+  padding-top:0; padding-bottom:.08in;
+}
+.ff-letter-brand .ff-letter-logo {
+  display:block; width:.96in; height:.92in; max-width:100%; object-fit:contain;
+  justify-self:center; margin:0;
+}
+.ff-letter-brand .ff-letter-brand-copy {min-width:0; text-align:center;}
+.ff-letter-brand .ff-letter-brand-copy .church {font-size:9pt; line-height:1.15;}
+.ff-letter-brand .ff-letter-brand-copy .initiative {font-size:19pt; line-height:1.08; margin:0;}
+.ff-letter-brand .ff-letter-brand-copy .foundation {font-size:11pt; font-style:italic; line-height:1.2;}
+.ff-letter-brand .ff-letter-brand-copy .motto {font-size:8pt; line-height:1.2;}
+.ff-letter-brand .ff-letter-website {display:block; color:#14243a; font-size:8pt; line-height:1.15; text-decoration:none; overflow-wrap:anywhere; margin-top:2pt;}
+.ff-letter-brand .ff-letter-qr {display:flex; flex-direction:column; align-items:center; gap:0; text-decoration:none; color:#14243a; font-size:7pt; line-height:1.1; white-space:nowrap;}
+.ff-letter-brand .ff-letter-qr img {display:block; width:.91in; height:.91in; max-width:100%; object-fit:contain; background:#fff; margin:0;}
+@media print { .ff-letter-brand { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }

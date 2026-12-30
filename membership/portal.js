@@ -540,6 +540,88 @@ links.append(
     }
 
 
+// ============================================
+// FUTURE FORWARD — MASTER COMMAND CENTER
+// ============================================
+
+if (isActiveMember && staff) {
+
+    try {
+
+        const ffPermissions = [
+            'future_forward_view',
+            'future_forward_manage',
+            'future_forward_outreach',
+            'future_forward_letters',
+            'future_forward_finance',
+            'future_forward_graduates',
+            'future_forward_publish',
+            'future_forward_reports'
+        ];
+
+        const { data: ffAccess, error: ffError } =
+            await db
+                .from('blc_ff_staff_permissions')
+                .select('permission')
+                .eq('auth_user_id', user.id);
+
+        const canAccessFutureForward =
+            isSuperAdmin ||
+            (
+                !ffError &&
+                (ffAccess || []).some(
+                    row => ffPermissions.includes(
+                        row.permission
+                    )
+                )
+            );
+
+        if (canAccessFutureForward) {
+
+            const ffCard = makeCard(
+
+                'Future Forward',
+
+                'Manage community partnerships, sponsorship letters, outreach, financial contributions, donated resources, graduate assistance and sponsor recognition.',
+
+                'future-forward-admin.html',
+
+                '🎓'
+
+            );
+
+            ffCard.id = 'future-forward-card';
+
+            const subtitle =
+                document.createElement('span');
+
+            subtitle.textContent =
+                'The Lester Ray Speights Foundation';
+
+            subtitle.style.display = 'block';
+            subtitle.style.fontStyle = 'italic';
+            subtitle.style.fontWeight = '400';
+            subtitle.style.fontSize = '0.75em';
+            subtitle.style.color = '#d5bd8d';
+            subtitle.style.marginTop = '6px';
+
+            ffCard.querySelector('h3')
+                .append(subtitle);
+
+            links.append(ffCard);
+
+        }
+
+    } catch (error) {
+
+        console.warn(
+            'Future Forward authorization unavailable.'
+        );
+
+    }
+
+}
+
     // ============================================
     // BOARD MEMBER RESOURCE CENTER
     // ============================================

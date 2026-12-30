@@ -1,1 +1,8 @@
-
+/* Future Forward: shared branding for public and secured pages. */
+.ff-brand {display:flex;align-items:center;gap:clamp(14px,3vw,28px);padding:18px 22px;background:#f7f3e9;color:#101e30;border:1px solid #ded6c7;border-radius:8px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-sizing:border-box}
+.ff-brand-logo {display:block;width:clamp(90px,15vw,160px);height:auto;flex:none;object-fit:contain;max-width:100%}
+.ff-brand-copy {min-width:0}
+.ff-brand-title {display:block;font:600 clamp(1.4rem,3vw,2.2rem)/1.1 Georgia,serif;margin:0;color:#101e30}
+.ff-brand-subtitle {display:block;font:italic clamp(.9rem,2vw,1.15rem)/1.35 Georgia,serif;color:#101e30;margin:5px 0}
+.ff-brand-ministry {display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#69562e;margin:6px 0 0}
+@media(max-width:440px){.ff-brand{padding:12px;gap:12px}.ff-brand-logo{width:88px}.ff-brand-ministry{letter-spacing:.03em}}

@@ -2,7 +2,24 @@
 (() => {
  const $=id=>document.getElementById(id), el=(t,s)=>{const n=document.createElement(t);n.textContent=s??'';return n;};
  const general=[['members_view','View member records','Confidential member directory'],['members_edit','Edit member profiles','Requires member viewing'],['households_manage','Manage households','Requires member editing and viewing'],['reports_view','Membership reports','Requires member viewing'],['calendar_manage','Events and calendar','Calendar event management; birthday controls remain separate'],['finance_view','General finance permission','Requires a separate selected finance role'],['fundraiser_manage','Fundraiser administration','General fundraising management; select collection access separately']];
- const ff=[['view','Campaign overview','Future Forward Command Center'],['manage','Initiative management','Campaign creation and management'],['outreach','Business outreach','Directory, follow-ups, sponsorship commitments and renewals'],['letters','Correspondence','Sponsorship letter and printing center'],['finance','Financial coordination','Requires eligible Finance Center role'],['graduates','Graduate resources','Private graduate records and distribution; member lookup may need member viewing'],['publish','Sponsor recognition','Consent, appreciation and publication approval'],['reports','Campaign reports','Authorized reporting; future reporting interface']].map(([k,n,d])=>['future_forward_'+k,n,d]);
+ // ==========================================
+// SUNDAY SCHOOL RESOURCE CENTER
+// ==========================================
+
+general.push(
+  [
+    'sunday_school_edit',
+    'Sunday School Editor',
+    'Prepare quarterly schedules, lessons and reflections. Drafts only.'
+  ],
+  [
+    'sunday_school_publish',
+    'Sunday School Publisher',
+    'Includes editing. Approve, publish and unpublish lessons and quarters.'
+  ]
+);
+ const ff=[['view','Campaign overview','Future Forward Command Center'],['manage','Initiative management','Campaign creation and management'],['outreach','Business outreach','Directory, follow-ups, sponsorship 
+commitments and renewals'],['letters','Correspondence','Sponsorship letter and printing center'],['finance','Financial coordination','Requires eligible Finance Center role'],['graduates','Graduate resources','Private graduate records and distribution; member lookup may need member viewing'],['publish','Sponsor recognition','Consent, appreciation and publication approval'],['reports','Campaign reports','Authorized reporting; future reporting interface']].map(([k,n,d])=>['future_forward_'+k,n,d]);
  const roles=[['finance_role','Finance Center',[['finance_admin','Finance administrator'],['treasurer','Treasurer access'],['finance_entry','Financial data entry'],['hr_admin','HR administrator']]],['content_role','Website and media',[['content_admin','Content administrator'],['content_editor','Content editor']]],['fundraiser_role','Fundraiser collection log',[['fundraiser_admin','Fundraiser administrator'],['fundraiser_entry','Fundraiser entry']]]];
  const editable=new Set(general.map(x=>x[0]));let db,members=[],current=null,expected=null,busy=false,epoch=0,userId=null;
  const message=(s,error=false)=>{$('message').textContent=s;$('message').className=error?'error':'';};

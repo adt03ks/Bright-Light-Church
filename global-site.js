@@ -26,20 +26,53 @@
   ];
 
   // =================== SHARED HEADER =====================
-  const HEADER_HTML = `
-    <div class="topline">
-      <span>BRIGHT LIGHT CHURCH · ANAHUAC, TEXAS</span>
-      <span>SUNDAY SCHOOL 9:15 AM <i>·</i> WORSHIP 10:30 AM</span>
-    </div>
-    <div class="nav-wrap">
-      <a href="/index.html" class="brand" aria-label="Bright Light Church home">
-        <span class="brand-mark">✦</span>
-        <span><strong>BRIGHT LIGHT</strong><small>CHURCH · A LIGHT TO THE WORLD</small></span>
-      </a>
-      <button type="button" class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">☰</button>
-      <nav id="main-nav" aria-label="Main navigation"></nav>
-    </div>`;
+  // =================== SHARED HEADER =====================
 
+const HEADER_HTML = `
+  <div class="topline">
+    <span>BRIGHT LIGHT CHURCH · ANAHUAC, TEXAS</span>
+    <span>SUNDAY SCHOOL 9:15 AM <i>·</i> WORSHIP 10:30 AM</span>
+  </div>
+
+  <div class="nav-wrap">
+
+    <a href="/index.html"
+       class="brand blc-seal-brand"
+       aria-label="Bright Light Church home">
+
+      <img
+        src="/assets/images/church-seal.png"
+        alt="Official Bright Light Church Seal"
+        class="blc-church-seal"
+        width="76"
+        height="76"
+      >
+
+      <span class="blc-brand-divider"
+            aria-hidden="true"></span>
+
+      <span class="blc-brand-wordmark">
+        <strong>
+          BRIGHT LIGHT <b>CHURCH</b>
+        </strong>
+
+        <small>A LIGHT TO THE WORLD</small>
+      </span>
+
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Open navigation"
+      aria-expanded="false"
+      aria-controls="main-nav"
+    >☰</button>
+
+    <nav id="main-nav"
+         aria-label="Main navigation"></nav>
+
+  </div>`;
   // =================== SHARED FOOTER =====================
   // Change contact information, social links, service times, and policy links here.
   const FOOTER_HTML = `

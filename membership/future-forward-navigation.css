@@ -1,0 +1,67 @@
+/* Future Forward — shared center navigation. Scoped to this component. */
+.ff-center-nav[hidden] { display: none !important; }
+.ff-center-nav {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto 1.25rem;
+  padding: 1rem 1.1rem;
+  background: #14243a;
+  color: #f9f5ec;
+  border: 1px solid #b69a62;
+  border-radius: 12px;
+  box-shadow: 0 5px 16px rgba(20,36,58,.12);
+  font-family: inherit;
+}
+.ff-center-nav-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .12rem;
+  margin: 0 0 .85rem;
+}
+.ff-center-nav-title { font-size: 1.18rem; font-weight: 700; line-height: 1.25; color: #fff; }
+.ff-center-nav-subtitle { font-size: .86rem; color: #e2c78e; line-height: 1.4; }
+.ff-center-nav .ff-center-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .42rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ff-center-nav .ff-center-nav-links li { margin: 0; padding: 0; list-style: none; }
+.ff-center-nav .ff-center-nav-links a {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .5rem .72rem;
+  border: 1px solid #607087;
+  border-radius: 7px;
+  color: #f9f5ec;
+  background: #1e3049;
+  text-decoration: none;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.ff-center-nav .ff-center-nav-links a.ff-center-dashboard { border-color: #d3b77f; }
+.ff-center-nav .ff-center-nav-links a:hover { background: #354963; color: #fff; }
+.ff-center-nav .ff-center-nav-links a[aria-current="page"] {
+  color: #14243a;
+  background: #e2c78e;
+  border-color: #e2c78e;
+  font-weight: 750;
+}
+.ff-center-nav .ff-center-nav-links a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 620px) {
+  .ff-center-nav { padding: .8rem; }
+  .ff-center-nav .ff-center-nav-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ff-center-nav .ff-center-nav-links a { height: 100%; overflow-wrap: anywhere; }
+}
+@media (max-width: 320px) {
+  .ff-center-nav .ff-center-nav-links { grid-template-columns: 1fr; }
+}
+@media print { .ff-center-nav { display: none !important; } }

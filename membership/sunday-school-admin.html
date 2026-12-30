@@ -192,9 +192,10 @@ async function start(){
  db.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'||(s?.user&&s.user.id!==uid))lock()});
  const [member,staff,perms]=await Promise.all(['blc_members','blc_staff_roles','blc_staff_permissions'].map((table,i)=>read(db.from(table).select(['membership_status','role','permission'][i]).eq('auth_user_id',uid))));
  if(closed)return;
- publisher=perms.some(p=>p.permission==='sunday_school_publish');
+ const superAdmin=staff.some(s=>s.role==='super_admin');
+ publisher=superAdmin||perms.some(p=>p.permission==='sunday_school_publish');
  if(!member.some(m=>m.membership_status==='active')||!staff.length||!(publisher||perms.some(p=>p.permission==='sunday_school_edit')))return status('An active membership and assigned Sunday School staff access are required.',true);
- $('role').textContent=publisher?'Publisher · Manage drafts and publication':'Editor · Prepare private drafts';
+ $('role').textContent=superAdmin?'Super Administrator · Manage drafts and publication':publisher?'Publisher · Manage drafts and publication':'Editor · Prepare private drafts';
  $('quarter').onchange=$('item').onchange=change;
  $('edit').oninput=()=>{dirty=true;$('toggle').disabled=true;status('Unsaved changes')};
  $('edit').onsubmit=e=>{e.preventDefault();save(false)};
@@ -205,3 +206,4 @@ window.addEventListener('beforeunload',e=>{if(!closed&&(dirty||busy)){e.preventD
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 start().catch(()=>status('Unable to load the manager. Check your sign-in and staff permissions, then refresh.',true));
 </script></body></html>
+

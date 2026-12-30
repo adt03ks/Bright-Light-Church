@@ -404,6 +404,16 @@ links.append(
 }
       
       // ==========================================
+      // SUNDAY SCHOOL
+      if (staff && (hasPermission('sunday_school_edit') || hasPermission('sunday_school_publish'))) {
+        links.append(makeCard(
+          'Sunday School Manager',
+          'Prepare quarterly study guides, weekly lessons and discussion questions.',
+          'sunday-school-admin.html',
+          '✦'
+        ));
+      }
+
       // CONTENT ADMINISTRATION
       // ==========================================
 
@@ -794,3 +804,4 @@ if (isActiveMember && staff) {
   });
 
 })();
+

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1b2b"><meta name="description" content="Your Bright Light Church membership, family and church resources."><title>Sunday School Manager | Bright Light Church</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="/global-site.css"><link rel="stylesheet" href="blc-member-dashboard.css"><script src="/global-site.js" defer></script><style>
+#study{max-width:1080px;width:92%;margin:26px auto 60px;overflow-wrap:anywhere;color:#112941}
+#study [hidden]{display:none!important}
+#study .back{
+  color:#ffdc98;
+  font-weight:800;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+
+#study .back:hover{
+  color:#ffffff;
+}
+#study .hero{margin:20px 0;background:linear-gradient(115deg,#101f39,#183a51);border-radius:22px;padding:clamp(22px,5vw,52px);border-bottom:4px solid #d1ac61;color:white}
+#study h1,#study h2{font-family:'Playfair Display',Georgia,serif;line-height:1.16;margin:10px 0;color:inherit}
+#study h1{font-size:clamp(32px,5vw,52px)}
+#study h2{font-size:clamp(25px,4vw,35px)}
+#study .tag{font-size:13px;text-transform:uppercase;font-weight:800;letter-spacing:.12em;color:#15635b}
+#study .hero .tag{color:#ffdc98}
+#study .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+#study article,#study aside,#notice{background:white;border:1px solid #e1d6c3;border-radius:20px;padding:clamp(18px,3vw,32px);line-height:1.65}
+#study aside{text-align:center;background:#f8f1e4}
+#study img{display:block;margin:20px auto;width:min(80%,208px);height:auto;border:3px solid #c49b50;box-shadow:0 10px 20px #241e3226}
+#study .links{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+#study aside .links{justify-content:center}
+#study .links a,#study button{display:inline-block;background:#115951;color:white;text-decoration:none;border:0;border-radius:10px;font:700 15px Manrope,sans-serif;padding:13px 15px;cursor:pointer}
+#study .links a:nth-child(even){background:#522c58}
+#study button{background:#142e4b}
+#study button:disabled{opacity:.45;cursor:default}
+#study select{width:100%;font:inherit;padding:10px;background:white;color:#132e48;border:1px solid #ad9d83;border-radius:9px}
+#study h3{color:#592d54;margin:24px 0 6px}
+#study p{white-space:pre-line;margin:8px 0}
+#study :focus-visible{outline:3px solid #ad7021;outline-offset:3px}
+@media(max-width:740px){#study .grid{grid-template-columns:100%}#study .links>*{flex:auto;text-align:center}}
+#study input,#study textarea,#study select{display:block;background:white;color:#132e48;border:1px solid #a69b86;border-radius:8px;font:400 16px/1.5 Manrope,sans-serif;box-sizing:border-box;padding:11px;width:100%;min-width:0}
+#study label{display:block;font-weight:700;margin:14px 0}
+#study fieldset{min-width:0;border:0;margin:0;padding:0}
+#study .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 18px}
+#study .wide{grid-column:1/-1}
+#study #toggle{background:#602e58}
+#study #msg{font-weight:700;color:#164c46}
+#study #msg.error{color:#952e24}
+#study button{min-height:45px}
+#study #cover{width:125px;margin:10px 0}
+#study #note{border-left:4px solid #b79042;padding-left:12px}
+</style></head>
+<body class="blc-dashboard">
+<a class="blc-skip" href="#study">Skip to manager</a>
+<header class="masthead"><div class="masthead-inner"><a class="wordmark" href="../index.html"><img class="blc-seal" src="blc-portal-seal.webp" alt="Bright Light Church seal" width="62" height="62"><span><strong>BRIGHT LIGHT CHURCH</strong><small>A LIGHT TO THE WORLD · ANAHUAC, TX</small></span></a><nav aria-label="Navigation"><a href="../index.html">Church Website</a><a href="../events.html">Calendar</a><a href="../contact.html">Get Help</a></nav></div></header>
+<main id="study">
+<a class="back" href="portal.html">← My Bright Light</a>
+<div class="hero"><div class="tag">Staff &amp; leadership · Adult Bible study</div>
+<h1>Sunday School Manager</h1><p id="role"></p></div>
+<article><p id="msg" role="status" tabindex="-1">Checking staff access…</p>
+<div id="work" hidden>
+<label>Quarter<select id="quarter"></select></label>
+<label>What would you like to edit?<select id="item"></select></label>
+<h2 id="heading"></h2><p id="note"></p>
+<form id="edit"><fieldset id="inputs"><div id="fields" class="fields"></div>
+<img id="cover" alt="Study guide cover preview" referrerpolicy="no-referrer" hidden>
+<p id="imageNote"></p>
+<div class="links"><button id="save" type="submit">Save draft</button>
+<button id="toggle" type="button" hidden></button></div></fieldset></form>
+<a href="sunday-school.html" target="_blank" rel="noopener" style="color:#115951;text-decoration:underline">View published resources ↗</a>
+</div></article></main>
+<footer class="footer">© Bright Light Church · Anahuac, Texas <span>Rooted in the Word. Shining His Light. Leaving a Legacy of Faith.</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="config.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const qt='blc_sunday_school_quarters',lt='blc_sunday_school_lessons';
+let db,quarters=[],lessons=[],publisher=false,dirty=false,busy=false,closed=false,uid;
+let qid='',item='',row,lesson;
+const quarterFields=[
+ ['title','Quarter title','text',true],['curriculum','Curriculum','text',true],
+ ['start_date','First day','date',true],['end_date','Last day','date',true],
+ ['scripture_focus','Scripture focus'],['book_cover_url','Cover image URL'],
+ ['outline_url','Weekly outline URL'],['podcast_url','Podcast URL'],
+ ['student_apple_url','Apple Books URL'],['student_android_url','Google Play URL'],
+ ['teacher_book_url','Teacher commentary URL'],['devotional_url','Devotional URL']];
+const lessonFields=[
+ ['lesson_number','Lesson number','number',true],['lesson_date','Sunday date','date',true],
+ ['title','Lesson title','text',true],['scripture_reference','Scripture reference','text',true],
+ ['outline_url','Lesson outline URL (optional)'],['audio_url','Lesson audio URL (optional)'],
+ ['teacher_reflection','Bright Light reflection','area'],['discussion_questions','Discussion questions (one per line)','area']];
+function status(t,error=false){$('msg').textContent=t;$('msg').className=error?'error':''}
+function lock(){closed=true;$('work').replaceChildren();$('role').textContent='';status('Session changed. Reopen the manager from My Bright Light.',true)}
+async function read(query){
+ const {data,error}=await query;
+ if(error)throw Error(error.code==='23505'?'That Sunday or lesson number already exists.':'Request failed. Check access and reload before trying again.');
+ return data;
+}
+function state(r){return r.published?'Published':'Draft'}
+function quarter(){return quarters.find(x=>x.id===qid)}
+function show(){
+ dirty=false;lesson=item!=='quarter';
+ row=lesson?lessons.find(x=>x.id===item):quarter();
+ const live=!!row?.published,locked=live&&!publisher;
+ $('heading').textContent=(row?state(row):'New')+' · '+(lesson?'Lesson':'Quarter');
+ $('note').textContent=locked?'Only publishers can change published content. Select New lesson to prepare another Sunday.':
+ live?'Saving edits changes the published record immediately. Unpublishing returns it to draft.':
+ 'Drafts are private to Sunday School staff. Save before publishing. Use official HTTPS links and your own words.';
+ if(lesson&&!quarter().published)$('note').textContent+=' Members cannot see lessons until the quarter is published.';
+ $('fields').replaceChildren();$('cover').hidden=true;$('imageNote').textContent='';
+ for(const [key,label,type,required] of lesson?lessonFields:quarterFields){
+ const wrap=document.createElement('label');wrap.textContent=label+(required?' *':'');
+ const f=document.createElement(type==='area'?'textarea':'input');
+ if(type==='area'){f.rows=5;wrap.className='wide'}else f.type=type|| (key.endsWith('_url')?'url':'text');
+ if(type==='number')f.min='1';
+ if(key==='lesson_date'){f.min=quarter().start_date;f.max=quarter().end_date}
+ f.name=key;f.required=!!required;
+ const v=row?.[key]??(key==='curriculum'?'Bogard Press Through-the-Bible':'');
+ f.value=Array.isArray(v)?v.join('\n'):v;
+ wrap.append(f);$('fields').append(wrap);
+ if(key==='book_cover_url'){
+ const preview=()=>{const img=$('cover');img.hidden=true;$('imageNote').textContent='';
+ if(/^https:\/\//i.test(f.value)){img.onload=()=>img.hidden=false;img.onerror=()=>$('imageNote').textContent='Cover unavailable. Check the image link.';img.src=f.value}};
+ f.onchange=preview;preview();
+ }
+ }
+ $('inputs').disabled=locked;$('save').hidden=locked;
+ $('save').textContent=live?'Update published '+(lesson?'lesson':'quarter'):'Save draft';
+ $('toggle').hidden=!publisher||!row;
+ $('toggle').textContent=live?'Unpublish':'Publish';
+ $('toggle').disabled=false;
+}
+function list(){
+ const s=$('item');s.replaceChildren(new Option('Quarter details and book links','quarter'));
+ if(qid){
+ s.add(new Option('New lesson','new'));
+ for(const l of lessons.filter(x=>x.quarter_id===qid))s.add(new Option(l.lesson_date+' · '+state(l)+' · '+l.title,l.id));
+ }
+ s.value=item;show();
+}
+async function load(first=false){
+ [quarters,lessons]=await Promise.all([read(db.from(qt).select('*').order('start_date',{ascending:false})),read(db.from(lt).select('*').order('lesson_date'))]);
+ if(closed)return;
+ if(first)qid=quarters[0]?.id||'';
+ const s=$('quarter');s.replaceChildren(new Option('New quarter',''));
+ for(const q of quarters)s.add(new Option(q.start_date+' · '+state(q)+' · '+q.title,q.id));
+ s.value=qid;if(!item)item='quarter';list();$('work').hidden=false;
+}
+function change(e){
+ if(dirty&&!confirm('Discard unsaved edits?')){$('quarter').value=qid;$('item').value=item;return}
+ if(e.target===$('quarter')){qid=e.target.value;item='quarter'}else item=e.target.value;
+ status('');list()
+}
+function values(){
+ const v={};
+ for(const f of $('fields').querySelectorAll('input,textarea')){
+ const s=f.value.trim();
+ if(f.required&&!s)throw Error('Complete all required fields.');
+ if(s&&f.type==='url'){const u=new URL(s);if(u.protocol!=='https:'||u.username||u.password)throw Error('Use HTTPS links without credentials.')}
+ v[f.name]=f.name==='discussion_questions'?s.split('\n').map(x=>x.trim()).filter(Boolean):f.type==='number'?Number(s):s||null;
+ }
+ if(lesson){
+ v.quarter_id=qid;
+ if(new Date(v.lesson_date+'T12:00:00Z').getUTCDay()!==0||v.lesson_date<quarter().start_date||v.lesson_date>quarter().end_date)throw Error('Choose a Sunday inside the selected quarter.');
+ }else{
+ if(v.start_date>v.end_date||quarters.some(q=>q.id!==qid&&q.start_date<=v.end_date&&q.end_date>=v.start_date))throw Error('Check the date range for overlap with another quarter.');
+ if(lessons.some(l=>l.quarter_id===qid&&(l.lesson_date<v.start_date||l.lesson_date>v.end_date)))throw Error('Keep existing lessons inside the quarter.');
+ }
+ return v;
+}
+async function save(toggle){
+ if(closed||busy||(!publisher&&row?.published)||(toggle&&(!row||!publisher||dirty)))return;
+ let saved=false;
+ try{
+ const v=toggle?{published:!row.published}:values();
+ if(toggle||row?.published){
+ const action=toggle?(row.published?'Unpublish':'Publish'):'Update published';
+ const warning=!lesson&&toggle?' This changes visibility for all published lessons in the quarter.':'';
+ if(!confirm(action+' “'+row.title+'”?'+warning))return;
+ }
+ busy=true;$('quarter').disabled=$('item').disabled=$('inputs').disabled=true;
+ v.updated_at=new Date().toISOString();
+ const table=db.from(lesson?lt:qt);
+ const req=row?table.update(v).eq('id',row.id).eq('updated_at',row.updated_at).eq('published',row.published):table.insert({...v,published:false});
+ const result=await read(req.select('id').maybeSingle());
+ if(!result)throw Error('No change saved. Reload to check for another edit or a permission change.');
+ saved=true;dirty=false;
+ if(lesson)item=result.id;else qid=result.id;
+ await load();if(!closed)status('Saved · '+state(row)+' · '+row.title);
+ }catch(e){if(!closed){if(saved)$('work').hidden=true;status(saved?'Saved. Reload to verify the latest record.':e.message,true)}}
+ finally{busy=false;if(!closed){$('quarter').disabled=$('item').disabled=false;$('inputs').disabled=!!row?.published&&!publisher;$('msg').focus()}}
+}
+async function start(){
+ db=window.supabase.createClient(window.BLC_SUPABASE_URL,window.BLC_SUPABASE_ANON_KEY);
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){location.replace('login.html');return}
+ uid=user.id;
+ db.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'||(s?.user&&s.user.id!==uid))lock()});
+ const [member,staff,perms]=await Promise.all(['blc_members','blc_staff_roles','blc_staff_permissions'].map((table,i)=>read(db.from(table).select(['membership_status','role','permission'][i]).eq('auth_user_id',uid))));
+ if(closed)return;
+ publisher=perms.some(p=>p.permission==='sunday_school_publish');
+ if(!member.some(m=>m.membership_status==='active')||!staff.length||!(publisher||perms.some(p=>p.permission==='sunday_school_edit')))return status('An active membership and assigned Sunday School staff access are required.',true);
+ $('role').textContent=publisher?'Publisher · Manage drafts and publication':'Editor · Prepare private drafts';
+ $('quarter').onchange=$('item').onchange=change;
+ $('edit').oninput=()=>{dirty=true;$('toggle').disabled=true;status('Unsaved changes')};
+ $('edit').onsubmit=e=>{e.preventDefault();save(false)};
+ $('toggle').onclick=()=>save(true);
+ await load(true);if(!closed)status('Choose a quarter, then select a lesson or start a new one.');
+}
+window.addEventListener('beforeunload',e=>{if(!closed&&(dirty||busy)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+start().catch(()=>status('Unable to load the manager. Check your sign-in and staff permissions, then refresh.',true));
+</script></body></html>

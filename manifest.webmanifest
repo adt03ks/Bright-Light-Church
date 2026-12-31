@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Bright Light Church",
+  "short_name": "Bright Light",
+  "description": "Stay connected with Bright Light Church in Anahuac, Texas.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf7ef",
+  "theme_color": "#0c1b2a",
+  "icons": [
+    {"src": "/assets/images/church-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/images/church-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

@@ -1533,244 +1533,401 @@
   }
 
   // =========================================
-  // MEMBER BIRTHDAY MANAGEMENT
+  
   // =========================================
+  // UNIFIED MEMBER BIRTHDAY MANAGEMENT
+  // =========================================
+
+  let birthdayManagementAllowed = false;
+  let birthdayRosterRequest = 0;
+  let birthdayFeedRequest = 0;
+
+  function birthdayRecognitionStatus(member) {
+    if (!member.name_allowed) {
+      return 'Authorization required';
+    }
+
+    if (!member.show_publicly) {
+      return 'Publication paused';
+    }
+
+    if (!member.photo_allowed) {
+      return 'Name-only recognition';
+    }
+
+    if (member.image_currently_authorized === true) {
+      return 'Approved graphic on file';
+    }
+
+    if (member.image_path) {
+      return 'Image requires renewed approval';
+    }
+
+    return 'Approved · image needed';
+  }
 
   function renderMembers() {
     const target = $('member-list');
     target.replaceChildren();
+
+    if (!birthdayManagementAllowed) {
+      $('member-count').textContent = '';
+      target.append(el(
+        'p',
+        'privacy-note',
+        'Private birthday management requires individual authorization.'
+      ));
+      return;
+    }
+
     const filter = $('birthday-filter').value;
-    const needle = $('member-search').value.trim().toLowerCase();
-    const today = chicagoToday();
-    const hasBirthday = m => !!m.birth_month && !!m.birth_day;
-    const eligible = m => hasBirthday(m) && m.membership_status === 'active' && (m.date_of_birth ? (ageAt(m.date_of_birth,today) ?? -1) >= 18 : m.birthday_adult_verified === true);
-    const permitted = m => eligible(m) && consents.get(m.id)?.show_publicly === true && !!consents.get(m.id)?.consent_confirmed_at;
-    const upcoming = m => {
-      if (!hasBirthday(m)) return '9999-12-31';
-      const month=Number(m.birth_month),day=Number(m.birth_day);
-      let y = Number(today.slice(0,4));
-      const date = year => new Date(Date.UTC(year,month-1,Math.min(day,new Date(Date.UTC(year,month,0)).getUTCDate()))).toISOString().slice(0,10);
-      const thisYear=date(y); return thisYear < today ? date(y+1) : thisYear;
-    };
-    const filtered=members.filter(m=>{
-      if (needle && !`${m.first_name} ${m.last_name} ${m.preferred_name||''} ${m.honorific||''}`.toLowerCase().includes(needle)) return false;
-      return filter==='approved'?permitted(m):filter==='not-approved'?eligible(m)&&!permitted(m):filter==='ineligible'?!eligible(m):true;
-    }).sort((a,b)=>upcoming(a).localeCompare(upcoming(b))||nameOf(a).localeCompare(nameOf(b)));
-    $('member-count').textContent=`${filtered.length} matching member${filtered.length===1?'':'s'}${filtered.length>100?' · showing first 100':''}`;
-    if(!filtered.length){target.append(el('p','count','No matching members found.'));return;}
-    for(const member of filtered.slice(0,100)){
-      const consent=consents.get(member.id);
-      const choice=consent?.member_media_consent;
-      const approved=permitted(member);
-      const mediaReady=approved && choice===true;
-      const privateImage=/^birthdays\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(consent?.image_path||'');
-      const row=el('div','member-row'),details=el('div'),actions=el('div','row-actions');
-      details.append(el('strong','',nameOf(member)),el('p','',`Next birthday: ${hasBirthday(member)?dateLabel(upcoming(member)):'Not entered'} · ${member.membership_status}${member.date_of_birth&&hasBirthday(member)?' · Turning '+(Number(upcoming(member).slice(0,4))-Number(member.date_of_birth.slice(0,4))):' · Birth year not recorded'}`));
-      const status=!eligible(member)?(hasBirthday(member)&&!member.date_of_birth?'Private · adult verification needed':'Private · ineligible'):choice===false?'Member declined':choice!==true?(approved?'Legacy name-only approval':'Awaiting member consent'):!approved?'Consent recorded · display paused':privateImage?'Image on file':consent?.image_path?'Legacy image · replace securely':'Image needed';
-      actions.append(el('span','pill'+(mediaReady?'':' draft'),status));
-      if(mediaReady){const link=el('a','btn secondary small',privateImage?'Preview or replace image':'Upload birthday image');link.href='admin.html?member='+encodeURIComponent(member.id);actions.append(link);}
-      // Staff may pause publication or resume a member's explicit Yes.
-      // They cannot grant consent or override an explicit No.
-      if(approved || (eligible(member)&&choice===true)){
-        const toggle=el('button','btn secondary small',approved?'Pause public display':'Resume public display');
-        toggle.type='button';toggle.addEventListener('click',()=>changeConsent(member,approved,toggle));actions.append(toggle);
+    const needle = $('member-search').value
+      .trim().toLowerCase();
+
+    const approved = member =>
+      member.name_allowed === true &&
+      member.show_publicly === true;
+
+    const filtered = members.filter(member => {
+      const searchable = [
+        member.member_name,
+        member.approved_display_name
+      ].filter(Boolean).join(' ').toLowerCase();
+
+      if (needle && !searchable.includes(needle)) {
+        return false;
       }
-      if(hasBirthday(member) && !member.date_of_birth && member.membership_status==='active'){
-        const verified=member.birthday_adult_verified===true;
-        const verify=el('button','btn secondary small',verified?'Withdraw adult verification':'Confirm adult eligibility');
-        verify.type='button';verify.addEventListener('click',async()=>{
-          if(!window.confirm(verified?'Withdraw the adult eligibility confirmation? Public birthday publication will stop.':'Confirm only after church administration has verified that this member is at least 18. This does NOT grant media consent.'))return;
-          verify.disabled=true;
-          try{const changed=unwrap(await db.from('blc_members').update({birthday_adult_verified:!verified}).eq('id',member.id).is('date_of_birth',null).eq('birth_month',member.birth_month).eq('birth_day',member.birth_day).eq('birthday_adult_verified',verified).select('id').maybeSingle());if(!changed)throw Error('Member changed or permission denied. Reload and review.');await Promise.all([loadMembers(),loadPublicBirthdays()]);notice(verified?'Adult verification withdrawn.':'Adult eligibility confirmed; member consent is still required.');}catch(e){notice(e.message,true);verify.disabled=false;}
-        });actions.append(verify);
+
+      if (filter === 'approved') {
+        return approved(member);
       }
-      row.append(details,actions);target.append(row);
+
+      if (filter === 'not-approved') {
+        return member.name_allowed === true &&
+          !member.show_publicly;
+      }
+
+      if (filter === 'ineligible') {
+        return member.name_allowed !== true;
+      }
+
+      return true;
+    }).sort((a, b) =>
+      String(a.member_name || '').localeCompare(
+        String(b.member_name || '')
+      )
+    );
+
+    $('member-count').textContent =
+      `${filtered.length} matching member${filtered.length === 1 ? '' : 's'}`;
+
+    if (!filtered.length) {
+      target.append(el('p', 'count',
+        'No matching members found.'));
+      return;
+    }
+
+    for (const member of filtered) {
+      const row = el('div', 'member-row');
+      const details = el('div');
+      const actions = el('div', 'row-actions');
+
+      details.append(el(
+        'strong', '', member.member_name
+      ));
+
+      const birthday =
+        member.birth_month && member.birth_day
+          ? `${member.birth_month}/${member.birth_day}`
+          : 'Not recorded';
+
+      const ageGroup =
+        member.age_group === 'minor'
+          ? 'Child / youth'
+          : member.age_group === 'adult'
+            ? 'Adult'
+            : 'Age not verified';
+
+      details.append(
+        el('p', '',
+          `Birthday: ${birthday} · ${ageGroup}`),
+        el('p', '',
+          `Membership: ${member.membership_status}`),
+        el('p', '',
+          `Authorization: ${String(
+            member.authorization_basis || 'Not recorded'
+          ).replace(/_/g, ' ')}`)
+      );
+
+      if (member.approved_display_name) {
+        details.append(el(
+          'p', '',
+          `Approved name: ${member.approved_display_name}`
+        ));
+      }
+
+      details.append(
+        el('p', '',
+          `Photo permission: ${member.photo_allowed ? 'Allowed' : 'Not allowed'}`),
+        el('p', '',
+          `Publication: ${member.show_publicly ? 'Enabled' : 'Paused'}`)
+      );
+
+      const status = birthdayRecognitionStatus(member);
+
+      actions.append(el(
+        'span',
+        member.image_currently_authorized
+          ? 'pill'
+          : 'pill draft',
+        status
+      ));
+
+      const link = el(
+        'a',
+        'btn secondary small',
+        'Manage Birthday Recognition'
+      );
+
+      link.href = 'birthday-manager.html?member=' +
+        encodeURIComponent(member.member_id);
+
+      actions.append(link);
+      row.append(details, actions);
+      target.append(row);
     }
   }
 
   // =========================================
-  // LOAD MEMBERS AND BIRTHDAY PERMISSIONS
+  // LOAD UNIFIED BIRTHDAY ROSTER
   // =========================================
 
   async function loadMembers() {
+    const request = ++birthdayRosterRequest;
 
-    const [memberRows, consentRows] =
-
-      await Promise.all([
-
-        allRows(
-
-          'blc_members',
-
-          'id,first_name,last_name,honorific,preferred_name,date_of_birth,birth_month,birth_day,birthday_adult_verified,membership_status',
-
-          'last_name'
-
-        ),
-
-        allRows(
-
-          'blc_birthday_publication',
-
-          'member_id,show_publicly,consent_confirmed_at,member_media_consent,member_media_consent_at,image_path',
-
-          'member_id'
-
-        )
-
-      ]);
-
-    members = memberRows;
-
-    consents = new Map(
-
-      consentRows.map(consent => [
-
-        consent.member_id,
-
-        consent
-
-      ])
-
-    );
-
+    birthdayManagementAllowed = false;
+    members = [];
     renderMembers();
 
+    try {
+      const allowed = unwrap(
+        await db.rpc('blc_can_manage_birthdays')
+      );
+
+      if (request !== birthdayRosterRequest) return;
+
+      if (allowed !== true) return;
+
+      const roster = unwrap(
+        await db.rpc('blc_birthday_manager_roster')
+      );
+
+      if (request !== birthdayRosterRequest) return;
+
+      birthdayManagementAllowed = true;
+      members = Array.isArray(roster) ? roster : [];
+      renderMembers();
+
+    } catch (error) {
+      if (request !== birthdayRosterRequest) return;
+
+      birthdayManagementAllowed = false;
+      members = [];
+      renderMembers();
+      throw error;
+    }
   }
 
   // =========================================
-  // PUBLIC BIRTHDAY PREVIEW
+  // PUBLIC BIRTHDAY AND GRAPHIC PREVIEW
   // =========================================
 
   async function loadPublicBirthdays() {
-
-    publicBirthdays = unwrap(
-
-      await db.rpc(
-
-        'blc_public_next_30_birthdays'
-
-      )
-
-    ) || [];
-
+    const request = ++birthdayFeedRequest;
     const box = $('upcoming-birthdays');
+
+    box.replaceChildren(
+      el('p', 'count', 'Refreshing birthday announcements…')
+    );
+
+    const [namesResult, mediaResult] =
+      await Promise.all([
+        db.rpc('blc_public_next_30_birthdays'),
+        db.rpc('blc_public_birthday_announcements')
+      ]);
+
+    if (request !== birthdayFeedRequest) return;
 
     box.replaceChildren();
 
-    if (!publicBirthdays.length) {
-
-      box.append(
-
-        el(
-
-          'p',
-
-          'count',
-
-          'No opted-in birthdays within the next 30 days.'
-
-        )
-
-      );
-
+    if (namesResult.error) {
+      publicBirthdays = [];
       renderStats();
 
-      return;
+      box.append(el(
+        'p', 'privacy-note',
+        'Unable to retrieve the public birthday feed.'
+      ));
 
+      throw namesResult.error;
+    }
+
+    publicBirthdays =
+      Array.isArray(namesResult.data)
+        ? namesResult.data
+        : [];
+
+    if (!publicBirthdays.length) {
+      box.append(el(
+        'p', 'count',
+        'No authorized birthdays within the next 30 days.'
+      ));
     }
 
     for (const birthday of publicBirthdays) {
-
-      const line =
-
-        el('div', 'birthday-row');
-
-      const date =
-
-        el('span', 'birthday-day');
+      const line = el('div', 'birthday-row');
+      const date = el('span', 'birthday-day');
 
       const [year, month, day] =
-
         birthday.birthday_on.split('-').map(Number);
 
-      const monthName =
-
-        new Intl.DateTimeFormat(
-
-          'en-US',
-
-          {
-
-            month: 'short',
-
-            timeZone: 'UTC'
-
-          }
-
-        ).format(
-
-          new Date(
-
-            Date.UTC(year, month - 1, day)
-
-          )
-
-        );
-
-      date.append(
-
-        el('small', '', monthName)
-
+      const monthName = new Intl.DateTimeFormat(
+        'en-US',
+        { month: 'short', timeZone: 'UTC' }
+      ).format(
+        new Date(Date.UTC(year, month - 1, day))
       );
 
       date.append(
-
+        el('small', '', monthName),
         el('span', '', String(day))
-
       );
 
       line.append(
-
         date,
-
-        el(
-
-          'div',
-
-          'birthday-name',
-
-          birthday.display_name
-
-        )
-
+        el('div', 'birthday-name', birthday.display_name)
       );
 
       box.append(line);
-
     }
 
     renderStats();
 
+    box.append(el(
+      'h3', '', 'Currently Published Birthday Graphics'
+    ));
+
+    if (mediaResult.error) {
+      box.append(el(
+        'p', 'privacy-note',
+        'Birthday names loaded, but the graphic feed could not be retrieved.'
+      ));
+
+      console.warn(
+        'Birthday announcement feed:',
+        mediaResult.error.message
+      );
+
+      return;
+    }
+
+    const today = chicagoToday();
+
+    const announcements =
+      Array.isArray(mediaResult.data)
+        ? mediaResult.data
+        : [];
+
+    const activeImages = announcements.filter(item =>
+      item.announcement_start <= today &&
+      item.announcement_end >= today &&
+      /^birthdays\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/
+        .test(item.image_path || '')
+    );
+
+    box.append(el(
+      'p',
+      'count',
+      `${activeImages.length} authorized graphic${activeImages.length === 1 ? '' : 's'} within the active display window.`
+    ));
+
+    if (!activeImages.length) {
+      box.append(el(
+        'p', 'count',
+        'No approved birthday graphics are scheduled for display today.'
+      ));
+      return;
+    }
+
+    for (const item of activeImages) {
+      const card = el('div', 'panel');
+
+      card.style.marginTop = '12px';
+      card.style.padding = '12px';
+
+      card.append(el(
+        'strong', '', item.display_name
+      ));
+
+      const image = el('img');
+
+      image.alt =
+        `Approved birthday graphic for ${item.display_name}`;
+
+      image.style.cssText =
+        'display:block;width:100%;height:auto;' +
+        'border-radius:10px;margin-top:10px;';
+
+      const endpoint = new URL(
+        window.BLC_SUPABASE_URL.replace(/\/$/, '') +
+        '/functions/v1/birthday-media-public'
+      );
+
+      endpoint.searchParams.set(
+        'path', item.image_path
+      );
+
+      image.addEventListener('error', () => {
+        image.replaceWith(el(
+          'p',
+          'privacy-note',
+          'Graphic authorized, but public image delivery failed.'
+        ));
+      }, { once: true });
+
+      card.append(image);
+
+      card.append(el(
+        'p', 'count',
+        `Display window: ${item.announcement_start} through ${item.announcement_end}`
+      ));
+
+      box.append(card);
+      image.src = endpoint.href;
+    }
   }
 
   // =========================================
-  // UPDATE BIRTHDAY CONSENT
+  // REFRESH BIRTHDAY DATA ON RETURN
   // =========================================
 
-  async function changeConsent(member,wasApproved,button){
-    const newStatus=!wasApproved;
-    if(newStatus && consents.get(member.id)?.member_media_consent!==true){notice('Only the member may grant publication consent.',true);return;}
-    if(!window.confirm(`${newStatus?'Resume':'Pause'} public birthday display for ${nameOf(member)}? This does not change the member’s recorded consent.`))return;
-    button.disabled=true;
-    try{
-      let q=db.from('blc_birthday_publication').update({show_publicly:newStatus}).eq('member_id',member.id).eq('show_publicly',wasApproved);
-      if(newStatus)q=q.eq('member_media_consent',true);
-      unwrap(await q.select('member_id').single());
-      await Promise.all([loadMembers(),loadPublicBirthdays()]);
-      notice(newStatus?'Public display resumed.':'Public display paused.');
-    }catch(error){notice('Unable to change display: '+error.message,true);button.disabled=false;}
-  }
+  window.addEventListener('focus', () => {
+    if (!db || $('workspace').hidden) return;
+
+    if ($('panel-birthdays').hidden) return;
+
+    Promise.all([
+      loadMembers(),
+      loadPublicBirthdays()
+    ]).catch(error => {
+      notice(
+        'Birthday synchronization failed: ' +
+        error.message,
+        true
+      );
+    });
+  });
+
 
   // =========================================
   // STAFF AUTHENTICATION
@@ -2230,8 +2387,10 @@
 
       try {
 
-        await loadPublicBirthdays();
-
+        await Promise.all([
+  loadMembers(),
+  loadPublicBirthdays()
+]);
         notice(
 
           'Public birthday feed refreshed.'

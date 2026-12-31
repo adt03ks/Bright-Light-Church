@@ -44,7 +44,7 @@
       <div class="stats" aria-label="Calendar summary">
         <div class="stat"><span>Upcoming published events</span><strong id="stat-published">—</strong><small>Events dated today or later</small></div>
         <div class="stat"><span>Unpublished drafts</span><strong id="stat-drafts">—</strong><small>Only visible to staff</small></div>
-        <div class="stat"><span>Public birthdays · next 30 days</span><strong id="stat-birthdays">—</strong><small>Adult members with permission</small></div>
+        <div class="stat"><span>Public birthdays · next 30 days</span><strong id="stat-birthdays">—</strong><small>Members with verified authorization</small></div>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Calendar management">
@@ -244,16 +244,30 @@
       <section id="panel-birthdays" role="tabpanel" aria-labelledby="tab-birthdays" hidden>
         <div class="columns birthday-columns">
           <section class="panel">
-            <span class="section-label">BIRTHDAY PUBLICATION</span><h2>Member Birthday Permissions</h2>
-            <div class="privacy-note"><strong>Protecting member privacy:</strong> Only active adult members (18+) with an actual date of birth and confirmed permission can appear publicly. No minors, birth years, ages, home addresses, or contact information are published.</div>
+            <span class="section-label">BIRTHDAY PUBLICATION</span><h2>Member Birthday Recognition</h2>
+           <div class="privacy-note">
+  <strong>Protecting member privacy:</strong>
+  Birthday recognition follows verified member
+  or parent/legal guardian authorization.
+  All consent records, publication approvals
+  and birthday graphics are managed through
+  the Birthday &amp; Recognition Manager.
+</div>
             <label>Find a member <input id="member-search" type="search" placeholder="Search by member's name"></label>
-            <div class="filter-row"><label class="inline-select">Display <select id="birthday-filter"><option value="all">All members</option><option value="approved">Public birthdays approved</option><option value="not-approved">Not yet approved</option><option value="ineligible">Minor / missing DOB / inactive</option></select></label></div>
+            <div class="filter-row"><label class="inline-select">Display <select id="birthday-filter"><option value="all">All members</option><option value="approved">Public birthdays approved</option><option value="not-approved">Publication paused</option><option value="ineligible">Authorization required</option></select></label></div>
             <p id="member-count" class="count"></p>
             <div id="member-list" class="member-list"></div>
           </section>
           <aside class="panel" aria-labelledby="birthday-preview-title">
             <span class="section-label">WHAT VISITORS CAN SEE</span><h2 id="birthday-preview-title">Next 30 Days</h2>
-            <p class="help">This preview comes from the same public-safe Supabase function used by the church website. It includes approved names and month/day only.</p>
+            <p class="help">
+  This preview displays authorized upcoming
+  birthdays and approved birthday graphics
+  within their active publication window.
+  Information is synchronized with the same
+  secure announcement feeds used by the
+  public church website.
+</p>
             <button id="refresh-birthdays" type="button" class="btn secondary small">Refresh Birthday Feed</button>
             <div id="upcoming-birthdays" class="upcoming-birthdays"></div>
           </aside>
@@ -264,7 +278,7 @@
   <footer class="footer">Bright Light Church · 513 FM 2041 · Anahuac, Texas</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
-  <script src="calendar-admin.js" defer></script>
+<script src="calendar-admin.js?v=20261231-1" defer></script>
   
 <script src="birthday-manager-link.js?v=1"></script>
 

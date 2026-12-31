@@ -171,3 +171,16 @@ const HEADER_HTML = `
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, {once:true});
   else initialize();
 })();
+/* Bright Light Church — Global Icons */
+
+(() => {
+  if (document.querySelector(
+    'script[data-blc-site-icons]'
+  )) return;
+
+  const script = document.createElement('script');
+
+  script.src = '/site-icons.js?v=1';
+  script.setAttribute('data-blc-site-icons', '');
+  document.head.appendChild(script);
+})();
